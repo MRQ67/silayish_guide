@@ -267,6 +267,7 @@ export interface CampusMapProps {
   onToggleRouting?: (active: boolean) => void
   className?: string
   locateControlClassName?: string
+  mapControlsClassName?: string
 }
 
 export default function CampusMap({
@@ -281,6 +282,7 @@ export default function CampusMap({
   onUserLocationChange,
   className = "",
   locateControlClassName,
+  mapControlsClassName = "",
 }: CampusMapProps) {
   useEffect(() => {
     fixLeafletDefaultIcon()
@@ -372,7 +374,7 @@ export default function CampusMap({
         center={initialCenter}
         zoom={16}
         scrollWheelZoom
-        className="h-full w-full z-0"
+        className={`h-full w-full z-0 ${mapControlsClassName}`}
       >
         <TileLayer
           key={`tile-${resolvedTheme}`}

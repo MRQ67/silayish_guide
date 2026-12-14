@@ -170,6 +170,44 @@
   font-family: var(--font-stencil), monospace;
 }
 
+.safe-area-dock {
+  bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
+}
+
+@media (max-width: 767px) {
+  .locate-control-collapsed {
+    bottom: calc(6.25rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  .mobile-map-controls-hidden .leaflet-control-container {
+    display: none;
+  }
+
+  .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
+
+  .leaflet-popup-close-button {
+    width: 44px !important;
+    height: 44px !important;
+    line-height: 44px !important;
+  }
+
+  .leaflet-control-zoom {
+    margin-top: calc(env(safe-area-inset-top) + 0.5rem) !important;
+  }
+
+  .leaflet-top.leaflet-left {
+    top: calc(env(safe-area-inset-top) + 4.5rem);
+  }
+
+  .mobile-map-controls-hidden .leaflet-control-container {
+    display: none !important;
+  }
+}
+
 .selected-dest-label > div {
   transform: translate(-50%, -2.25rem);
   display: flex;

@@ -78,7 +78,7 @@ export function ServicesList({
                   onClick={() => onSelectLocation(linkedLocation)}
                   title={`View ${linkedLocation.name} on map`}
                   data-testid={`service-on-map-${service.id}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <MapPin className="h-3 w-3" />
                   <span>{t.onMap}</span>
@@ -103,7 +103,7 @@ export function ServicesList({
                 isEmail ? (
                   <a
                     href={`mailto:${contactStr}`}
-                    className="flex items-center gap-1 hover:text-foreground hover:underline"
+                    className="flex min-h-11 items-center gap-1 px-1 hover:text-foreground hover:underline"
                   >
                     <Mail className="h-3 w-3" />
                     <span>{contactStr}</span>
@@ -111,7 +111,7 @@ export function ServicesList({
                 ) : isPhone ? (
                   <a
                     href={`tel:${contactStr.replace(/\s+/g, "")}`}
-                    className="flex items-center gap-1 hover:text-foreground hover:underline"
+                    className="flex min-h-11 items-center gap-1 px-1 hover:text-foreground hover:underline"
                   >
                     <Phone className="h-3 w-3" />
                     <span>{contactStr}</span>

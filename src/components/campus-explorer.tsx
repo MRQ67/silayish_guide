@@ -1,5 +1,13 @@
 "use client"
 
+/*
+ * Phone overlay budget:
+ * | Sheet snap | Visible overlays                                      |
+ * | Collapsed  | Search, map controls, handle, one-line place summary    |
+ * | Half       | Sheet list/detail and dock; no floating controls/toast  |
+ * | Full       | Sheet only; hide dock, search, and map controls         |
+ */
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import {
@@ -562,7 +570,7 @@ export function CampusExplorer({
   // Filter Bar Header (Search Box + Sliders + Category Pills)
   const FilterHeaderContent = (
     <div className="flex flex-col gap-2.5 w-full">
-      <div className="flex min-w-0 items-center justify-between gap-2 px-1">
+      <div className={cn("flex min-w-0 items-center justify-between gap-2 px-1", panelSnap === "peek" && "hidden md:flex")}>
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -591,7 +599,7 @@ export function CampusExplorer({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t.searchPlaceholder}
-            className="h-11 w-full rounded-full border border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md pl-10 pr-20 text-sm text-foreground placeholder:text-muted-foreground shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-11 w-full rounded-full border border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md pl-10 pr-24 text-sm text-foreground placeholder:text-muted-foreground shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
           <div className="absolute right-2 flex items-center gap-1">
             {searchQuery && (
@@ -599,7 +607,7 @@ export function CampusExplorer({
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label={t.clearSearch}
-                className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -610,7 +618,7 @@ export function CampusExplorer({
               aria-label={t.voiceSearch}
               title={t.voiceSearch}
               className={cn(
-                "rounded-full p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isListeningVoice
                   ? "bg-primary/15 text-primary animate-pulse"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -629,7 +637,7 @@ export function CampusExplorer({
           aria-label={sortByNearest ? "Clear distance sort" : "Sort by nearest"}
           title={sortByNearest ? "Sorted by closest" : "Sort by closest"}
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex",
             sortByNearest
               ? "border-primary bg-primary text-primary-foreground shadow-md"
               : "border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md text-foreground hover:bg-muted/70"
@@ -640,14 +648,14 @@ export function CampusExplorer({
       </div>
 
       {/* Category Filter Pills (Mockup: All, Academics, Admin, Health, etc.) */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
+      <div className={cn("flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar", panelSnap === "peek" && "hidden md:flex")}>
         <button
           type="button"
           data-testid="category-chip-all"
           onClick={() => setSelectedCategoryId(null)}
           aria-pressed={selectedCategoryId === null}
           className={cn(
-            "flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             selectedCategoryId === null
               ? "bg-primary text-primary-foreground shadow-sm"
               : "bg-background/90 dark:bg-card/90 backdrop-blur-md border border-border/70 text-foreground hover:bg-muted/80"
@@ -684,7 +692,7 @@ export function CampusExplorer({
               }
               aria-pressed={isSelected}
               className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected
                   ? "bg-primary text-primary-foreground shadow-sm font-semibold"
                   : "bg-background/90 dark:bg-card/90 backdrop-blur-md border border-border/70 text-foreground hover:bg-muted/80"
@@ -733,7 +741,7 @@ export function CampusExplorer({
         }}
         onKeyDown={(e) => handleDockKeyDown(e, "locations")}
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "locations"
             ? "bg-primary text-primary-foreground font-semibold shadow-xs"
             : "text-muted-foreground hover:text-foreground"
@@ -757,7 +765,7 @@ export function CampusExplorer({
         }}
         onKeyDown={(e) => handleDockKeyDown(e, "services")}
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "services"
             ? "bg-primary text-primary-foreground font-semibold shadow-xs"
             : "text-muted-foreground hover:text-foreground"
@@ -781,7 +789,7 @@ export function CampusExplorer({
         }}
         onKeyDown={(e) => handleDockKeyDown(e, "saved")}
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "saved"
             ? "bg-primary text-primary-foreground font-semibold shadow-xs"
             : "text-muted-foreground hover:text-foreground"
@@ -796,15 +804,18 @@ export function CampusExplorer({
   )
 
   const snapClasses = {
-    peek: "h-32",
+    peek: "h-[calc(5.5rem+env(safe-area-inset-bottom))]",
     half: "h-[50dvh]",
-    full: "h-[calc(100dvh-6rem)]",
+    full: "h-[calc(100dvh-env(safe-area-inset-top))]",
   }
+  const scrollPaddingClass = panelSnap === "half"
+    ? "pb-[calc(5rem+env(safe-area-inset-bottom))]"
+    : "pb-[calc(1rem+env(safe-area-inset-bottom))]"
 
   return (
     <div className="relative flex h-dvh w-full flex-col font-sans md:flex-row overflow-hidden bg-background">
       {/* Top Floating Header on Mobile (Search & Category Filters) */}
-      <div className="md:hidden absolute top-0 left-0 right-0 z-[400] p-3 sm:p-4 bg-gradient-to-b from-background/90 via-background/60 to-transparent pointer-events-none">
+      <div className={cn("md:hidden absolute top-0 left-0 right-0 z-[400] px-3 pb-3 sm:px-4 sm:pb-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] bg-gradient-to-b from-background/90 via-background/60 to-transparent pointer-events-none", panelSnap === "peek" ? "block" : "hidden")}>
         <div className="pointer-events-auto max-w-lg mx-auto">
           {FilterHeaderContent}
         </div>
@@ -828,11 +839,10 @@ export function CampusExplorer({
           locateControlClassName={cn(
             "transition-all duration-300 md:bottom-5",
             panelSnap === "peek"
-              ? "bottom-28"
-              : panelSnap === "half"
-                ? "bottom-[calc(50dvh+1rem)]"
-                : "hidden"
+              ? "locate-control-collapsed md:flex"
+              : "hidden md:flex"
           )}
+          mapControlsClassName={panelSnap === "peek" ? "" : "mobile-map-controls-hidden"}
         />
       </section>
 
@@ -841,7 +851,7 @@ export function CampusExplorer({
         ref={panelRef}
         aria-label="Campus Directory"
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[28px] border-t border-border/80 bg-map-surface/95 backdrop-blur-md shadow-2xl transition-[height] duration-200 ease-out md:transition-none",
+          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[28px] border-t border-border/80 bg-map-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md shadow-2xl transition-[height] duration-200 ease-out md:transition-none",
           isPanelDragging ? "transition-none" : "",
           panelHeight === null
             ? snapClasses[sheetSnap]
@@ -887,9 +897,7 @@ export function CampusExplorer({
         </div>
 
         {/* Subheader: Places Nearby count and Closest sort toggle (Mockup style) */}
-        <div
-          className="flex items-center justify-between px-4 py-2 border-b border-border/60 shrink-0 text-xs"
-        >
+        <div className="flex min-h-11 items-center justify-between px-4 py-1 border-b border-border/60 shrink-0 text-xs">
           <div className="flex items-center gap-1.5 font-bold text-foreground sm:text-sm">
             <span>
               {displayLocations.length}{" "}
@@ -897,20 +905,20 @@ export function CampusExplorer({
                 ? t.locationCountSingular
                 : t.placesNearby}
             </span>
-            {mapItemCount > 0 && (
+            {panelSnap !== "peek" && mapItemCount > 0 && (
               <span className="text-[11px] font-normal text-muted-foreground">
                 ({mapItemCount} {t.onMap})
               </span>
             )}
           </div>
 
-          <button
+          {panelSnap !== "peek" && <button
             type="button"
             data-testid="nearby-sort-toggle"
             onClick={() => setSortByNearest((prev) => !prev)}
             aria-pressed={sortByNearest}
             className={cn(
-              "flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 py-1 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               sortByNearest
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -918,42 +926,42 @@ export function CampusExplorer({
           >
             <span>{t.closest}</span>
             <ArrowUpDown className="h-3 w-3" />
-          </button>
+          </button>}
         </div>
 
         {/* Sheet / Panel Body */}
-        <div className="relative flex flex-1 flex-col overflow-hidden">
+        <div className={cn("relative flex flex-1 flex-col overflow-hidden", panelSnap === "peek" && "hidden md:flex")}>
           {isRoutingActive && (
             <div className="shrink-0 space-y-3 border-b border-border bg-background p-3 sm:p-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">Walking directions</h2>
-                <button type="button" onClick={() => { setIsRoutingActive(false); setRouteMessage(null) }} className="text-sm text-muted-foreground underline">Clear route</button>
+                <button type="button" onClick={() => { setIsRoutingActive(false); setRouteMessage(null) }} className="min-h-11 px-2 text-sm text-muted-foreground underline">Clear route</button>
               </div>
               {routingDataError ? <p role="alert" className="text-sm text-destructive">{routingDataError}</p> : (
                 <>
                   <label className="block text-xs font-medium">Destination building
-                    <select aria-label="Destination building" className="mt-1 w-full rounded-md border bg-background p-2 text-sm" value={destinationBuildingId} onChange={(event) => { setDestinationBuildingId(event.target.value); const first = initialEntrances.find((entrance) => entrance.location_id === event.target.value); setDestinationEntranceId(first?.id ?? "") }}>
+                    <select aria-label="Destination building" className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-sm" value={destinationBuildingId} onChange={(event) => { setDestinationBuildingId(event.target.value); const first = initialEntrances.find((entrance) => entrance.location_id === event.target.value); setDestinationEntranceId(first?.id ?? "") }}>
                       <option value="">Choose a building</option>
                       {buildingsWithEntrances.map((building) => <option key={building.id} value={building.id}>{building.name}</option>)}
                     </select>
                   </label>
                   <label className="block text-xs font-medium">Destination entrance
-                    <select aria-label="Destination entrance" className="mt-1 w-full rounded-md border bg-background p-2 text-sm" value={destinationEntranceId} onChange={(event) => setDestinationEntranceId(event.target.value)}>
+                    <select aria-label="Destination entrance" className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-sm" value={destinationEntranceId} onChange={(event) => setDestinationEntranceId(event.target.value)}>
                       <option value="">Choose an entrance</option>
                       {destinationEntrances.map((entrance) => <option key={entrance.id} value={entrance.id}>{entrance.name}</option>)}
                     </select>
                   </label>
                   <div className="flex gap-2">
-                    <button type="button" onClick={requestGpsRoute} aria-pressed={routeFromGps} className={cn("flex-1 rounded-md border px-2 py-2 text-xs", routeFromGps && "border-primary bg-primary/10")}>Use my location</button>
-                    <button type="button" onClick={() => { setRouteFromGps(false); setRouteMessage(null) }} aria-pressed={!routeFromGps} className={cn("flex-1 rounded-md border px-2 py-2 text-xs", !routeFromGps && "border-primary bg-primary/10")}>Choose starting entrance</button>
+                    <button type="button" onClick={requestGpsRoute} aria-pressed={routeFromGps} className={cn("min-h-11 flex-1 rounded-md border px-2 py-2 text-xs", routeFromGps && "border-primary bg-primary/10")}>Use my location</button>
+                    <button type="button" onClick={() => { setRouteFromGps(false); setRouteMessage(null) }} aria-pressed={!routeFromGps} className={cn("min-h-11 flex-1 rounded-md border px-2 py-2 text-xs", !routeFromGps && "border-primary bg-primary/10")}>Choose starting entrance</button>
                   </div>
                   {!routeFromGps && <label className="block text-xs font-medium">Starting entrance
-                    <select aria-label="Starting entrance" className="mt-1 w-full rounded-md border bg-background p-2 text-sm" value={startEntranceId} onChange={(event) => setStartEntranceId(event.target.value)}>
+                    <select aria-label="Starting entrance" className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-sm" value={startEntranceId} onChange={(event) => setStartEntranceId(event.target.value)}>
                       <option value="">Choose an entrance</option>
                       {initialEntrances.map((entrance) => <option key={entrance.id} value={entrance.id}>{initialLocations.find((location) => location.id === entrance.location_id)?.name ?? "Building"} — {entrance.name}</option>)}
                     </select>
                   </label>}
-                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={wheelchairRoute} onChange={(event) => setWheelchairRoute(event.target.checked)} /> Wheelchair accessible route</label>
+                  <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={wheelchairRoute} onChange={(event) => setWheelchairRoute(event.target.checked)} /> Wheelchair accessible route</label>
                   {routeLoading && <p role="status" className="text-sm text-muted-foreground">Finding your location…</p>}
                   {routeMessage && <p role="alert" className="text-sm text-destructive">{routeMessage}</p>}
                   {routeResult?.status === "no-route" && <p role="status" className="text-sm text-amber-700 dark:text-amber-300">{routeResult.reason}</p>}
@@ -971,7 +979,7 @@ export function CampusExplorer({
               id="panel-services"
               role="tabpanel"
               aria-labelledby="tab-services"
-              className="flex flex-1 flex-col overflow-y-auto p-3 sm:p-4 pb-20 md:pb-16"
+            className={cn("flex flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 md:pb-16", scrollPaddingClass)}
             >
               <ServicesList
                 services={initialServices}
@@ -985,7 +993,7 @@ export function CampusExplorer({
               id="panel-saved"
               role="tabpanel"
               aria-labelledby="tab-saved"
-              className="flex flex-1 flex-col overflow-y-auto p-3 sm:p-4 pb-20 md:pb-16"
+              className={cn("flex flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 md:pb-16", scrollPaddingClass)}
             >
               {selectedLocation ? (
                 <LocationDetailPanel
@@ -1030,7 +1038,7 @@ export function CampusExplorer({
               id="panel-locations"
               role="tabpanel"
               aria-labelledby="tab-locations"
-              className="flex flex-1 flex-col overflow-y-auto p-3 sm:p-4 pb-20 md:pb-16"
+              className={cn("flex flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 md:pb-16", scrollPaddingClass)}
             >
               {selectedLocation && showFullDetails ? (
                 /* Full details view */
@@ -1077,7 +1085,7 @@ export function CampusExplorer({
                       <button
                         type="button"
                         onClick={handleClearFilters}
-                        className="mt-3 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="mt-3 min-h-11 px-2 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         {t.clearFilters}
                       </button>
@@ -1108,7 +1116,7 @@ export function CampusExplorer({
           )}
 
           {/* Bottom Floating Navigation Dock (Centered over sheet) */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+          <div className={cn("safe-area-dock absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none", panelSnap === "half" ? "block md:block" : "hidden md:block")}>
             {FloatingNavigationDock}
           </div>
         </div>

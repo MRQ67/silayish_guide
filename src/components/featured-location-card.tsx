@@ -70,7 +70,7 @@ export function FeaturedLocationCard({
           type="button"
           onClick={onClose}
           aria-label={t.backToAll}
-          className="absolute top-2.5 right-2.5 rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <X className="h-4 w-4" />
         </button>
@@ -147,7 +147,7 @@ export function FeaturedLocationCard({
             data-testid="featured-directions-button"
             aria-pressed={isRoutingActive}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isRoutingActive
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -167,7 +167,7 @@ export function FeaturedLocationCard({
             aria-label={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
             title={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
             className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors hover:bg-muted active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors hover:bg-muted active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isBookmarked
                 ? "border-amber-400 bg-amber-500/10 text-amber-500"
                 : "border-border/80 bg-card text-muted-foreground hover:text-foreground"
@@ -181,7 +181,7 @@ export function FeaturedLocationCard({
 
         <ShareLocationButton
           location={location}
-          className="h-10 px-3 rounded-xl border border-border/80 bg-card text-muted-foreground hover:text-foreground"
+          className="h-11 min-w-11 px-3 rounded-xl border border-border/80 bg-card text-muted-foreground hover:text-foreground"
         />
 
         {onViewDetails && (
@@ -191,7 +191,7 @@ export function FeaturedLocationCard({
             data-testid="featured-view-details-button"
             aria-label={t.viewFullDetails}
             title={t.viewFullDetails}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Info className="h-4 w-4" />
           </button>
