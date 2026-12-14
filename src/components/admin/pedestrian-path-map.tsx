@@ -83,7 +83,7 @@ function KeepMapInCampusView({ locations }: { locations: Location[] }) {
 function editVertexIcon() {
   return L.divIcon({
     className: "!bg-transparent !border-0",
-    html: '<span style="display:block;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #2563eb;box-shadow:0 1px 5px #0008"></span>',
+    html: '<span style="display:block;width:16px;height:16px;border-radius:50%;background:var(--map-surface);border:3px solid var(--primary);box-shadow:0 1px 5px color-mix(in srgb,var(--foreground) 30%,transparent)"></span>',
     iconSize: [16, 16],
     iconAnchor: [8, 8],
   })
@@ -103,7 +103,7 @@ function PathLine({
     <Polyline
       positions={positions}
       pathOptions={{
-        color: path.is_active ? "#64748b" : "#a1a1aa",
+        color: path.is_active ? "var(--path-inaccessible)" : "var(--border)",
         weight: 3,
         opacity: 0.7,
         dashArray: path.is_active ? undefined : "5 7",
@@ -173,10 +173,10 @@ export default function PedestrianPathMap({
               key={`reference-outline-${location.id}`}
               positions={geoJsonToLeafletPositions(location.outline)}
               pathOptions={{
-                color: "#64748b",
+                color: "var(--path-inaccessible)",
                 weight: 1.5,
                 opacity: 0.65,
-                fillColor: "#94a3b8",
+                fillColor: "var(--map-junction)",
                 fillOpacity: 0.08,
               }}
               interactive={false}
@@ -190,9 +190,9 @@ export default function PedestrianPathMap({
             center={[entrance.lat, entrance.lng]}
             radius={5}
             pathOptions={{
-              color: "#fff",
+              color: "var(--map-surface)",
               weight: 2,
-              fillColor: "#7c3aed",
+              fillColor: "var(--primary)",
               fillOpacity: 1,
             }}
             interactive={false}
@@ -203,7 +203,7 @@ export default function PedestrianPathMap({
             key={`graph-node-${node.id}`}
             center={[node.lat, node.lng]}
             radius={7}
-            pathOptions={{ color: "#fff", weight: 2, fillColor: "#0891b2", fillOpacity: 1 }}
+            pathOptions={{ color: "var(--map-surface)", weight: 2, fillColor: "var(--map-junction)", fillOpacity: 1 }}
             interactive={false}
           />
         ))}
@@ -222,7 +222,9 @@ export default function PedestrianPathMap({
           <Polyline
             positions={draftPositions}
             pathOptions={{
-              color: wheelchairAccessible ? "#059669" : "#d97706",
+              color: wheelchairAccessible
+                ? "var(--path-accessible)"
+                : "var(--map-draft)",
               weight: 5,
               opacity: 0.95,
               dashArray: draftType === "stairs" ? "8 6" : undefined,
@@ -251,9 +253,9 @@ export default function PedestrianPathMap({
             center={draftPositions[draftPositions.length - 1]}
             radius={8}
             pathOptions={{
-              color: "#fff",
+              color: "var(--map-surface)",
               weight: 2,
-              fillColor: "#2563eb",
+              fillColor: "var(--primary)",
               fillOpacity: 1,
             }}
             interactive={false}

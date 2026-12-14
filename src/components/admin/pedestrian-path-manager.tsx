@@ -589,7 +589,7 @@ export function PedestrianPathManager({
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
               <div className="min-h-5 text-xs" aria-live="polite">
                 {formMessage && (
-                  <span className={formMessage.includes("saved") || formMessage.includes("deleted") ? "text-emerald-700 dark:text-emerald-300" : "text-destructive"}>
+                  <span className={formMessage.includes("saved") || formMessage.includes("deleted") ? "text-success" : "text-destructive"}>
                     {formMessage}
                   </span>
                 )}

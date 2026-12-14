@@ -114,7 +114,7 @@ export function LocationDetailPanel({
         type="button"
         onClick={onBack}
         data-testid="detail-back-button"
-        className="mb-3 inline-flex items-center gap-1.5 self-start rounded-md px-1 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="mb-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{t.backToAll}</span>
@@ -171,7 +171,7 @@ export function LocationDetailPanel({
             <button
               type="button"
               onClick={() => onSelectLocation(parentLocation)}
-              className="font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
             >
               {parentLocation.name}
             </button>
@@ -210,7 +210,7 @@ export function LocationDetailPanel({
                 aria-pressed={isRoutingActive}
                 data-testid="start-directions-button"
                 className={cn(
-                  "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isRoutingActive
                     ? "bg-primary text-primary-foreground hover:bg-primary/90"
                     : "bg-foreground text-background hover:bg-foreground/90"
@@ -234,7 +234,7 @@ export function LocationDetailPanel({
                 }
                 title={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isBookmarked
                     ? "border-amber-400 bg-amber-500/10 text-amber-500"
                     : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -260,7 +260,7 @@ export function LocationDetailPanel({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${t.openInGoogleMaps}: ${location.name}`}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 <span>{t.openInGoogleMaps}</span>
@@ -283,7 +283,7 @@ export function LocationDetailPanel({
                   type="button"
                   onClick={() => onSelectLocation(child)}
                   data-testid={`child-location-${child.id}`}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border bg-card p-2.5 text-left text-xs transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex min-h-11 items-center justify-between gap-2 rounded-lg border border-border bg-card p-2.5 text-left text-xs transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <div className="flex flex-col gap-0.5">
                     <span className="font-semibold text-foreground">

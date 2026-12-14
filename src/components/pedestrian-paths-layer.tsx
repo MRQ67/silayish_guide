@@ -25,7 +25,9 @@ export function PedestrianPathsLayer({
       positions={lineStringToLeafletPositions(path.geometry.coordinates)}
       pane="pedestrianPaths"
       pathOptions={{
-        color: path.wheelchair_accessible ? "#15803d" : "#475569",
+        color: path.wheelchair_accessible
+          ? "var(--path-accessible)"
+          : "var(--path-inaccessible)",
         weight: 5,
         opacity: 0.9,
         lineCap: "round",

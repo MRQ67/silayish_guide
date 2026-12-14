@@ -267,6 +267,7 @@ export interface CampusMapProps {
   onToggleRouting?: (active: boolean) => void
   className?: string
   locateControlClassName?: string
+  mapControlsClassName?: string
 }
 
 export default function CampusMap({
@@ -281,6 +282,7 @@ export default function CampusMap({
   onUserLocationChange,
   className = "",
   locateControlClassName,
+  mapControlsClassName = "",
 }: CampusMapProps) {
   useEffect(() => {
     fixLeafletDefaultIcon()
@@ -354,8 +356,8 @@ export default function CampusMap({
     if (!selectedLocation) return null
     return L.divIcon({
       className: "selected-dest-label",
-      html: `<div class="bg-slate-900 text-white font-sans text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xl border border-slate-700 whitespace-nowrap -translate-x-1/2 -translate-y-9 flex items-center gap-1.5 pointer-events-none select-none">
-        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+      html: `<div>
+        <span class="selected-dest-dot"></span>
         <span>${escapeHtml(selectedLocation.name)}</span>
       </div>`,
       iconSize: [0, 0],
@@ -372,7 +374,7 @@ export default function CampusMap({
         center={initialCenter}
         zoom={16}
         scrollWheelZoom
-        className="h-full w-full z-0"
+        className={`h-full w-full z-0 ${mapControlsClassName}`}
       >
         <TileLayer
           key={`tile-${resolvedTheme}`}
@@ -405,7 +407,7 @@ export default function CampusMap({
             positions={pedestrianRoute}
             pane="walkingRoute"
             pathOptions={{
-              color: "#7c3aed",
+              color: "var(--route)",
               weight: 7,
               opacity: 0.95,
               lineCap: "round",

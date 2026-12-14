@@ -41,27 +41,27 @@ export function getOutlineStyle(
   if (isSelected) {
     return {
       color: colors.strokeSelected,
-      weight: 3,
+      weight: 3.5,
       opacity: 1,
       fillColor: colors.fill,
-      fillOpacity: 0.55,
+      fillOpacity: 0.58,
     }
   }
   if (isHovered) {
     return {
       color: colors.stroke,
-      weight: 2,
-      opacity: 0.95,
+      weight: 2.75,
+      opacity: 1,
       fillColor: colors.fill,
-      fillOpacity: 0.45,
+      fillOpacity: 0.48,
     }
   }
   return {
     color: colors.stroke,
-    weight: 1.5,
-    opacity: 0.85,
+    weight: 2.25,
+    opacity: 0.95,
     fillColor: colors.fill,
-    fillOpacity: 0.25,
+    fillOpacity: 0.36,
   }
 }
 
