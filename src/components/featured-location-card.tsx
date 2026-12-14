@@ -110,8 +110,8 @@ export function FeaturedLocationCard({
           {/* Status & Distance Meta Line */}
           <div className="mt-1 flex items-center gap-1.5 text-xs flex-wrap">
             {location.opening_hours ? (
-              <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1 font-medium text-success">
+                <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
                 <span>{location.opening_hours}</span>
               </span>
             ) : categoryName ? (
@@ -150,7 +150,7 @@ export function FeaturedLocationCard({
               "flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               isRoutingActive
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-100"
+                : "bg-primary text-primary-foreground hover:bg-primary/90"
             )}
           >
             <CornerUpRight className="h-4 w-4" />

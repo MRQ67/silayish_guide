@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import type { Category } from "@/lib/types"
 import { Button } from "@/components/ui/button"
+import { DEFAULT_CATEGORY_COLOR } from "@/lib/category-style"
 import {
   deleteCategoryAction,
   saveCategoryAction,
@@ -20,7 +21,7 @@ export function CategoryManager({
   const [editing, setEditing] = useState<Category | null>(null)
   const [name, setName] = useState("")
   const [icon, setIcon] = useState("")
-  const [color, setColor] = useState("#64748B")
+  const [color, setColor] = useState(DEFAULT_CATEGORY_COLOR)
   const [error, setError] = useState("")
   const [pending, startTransition] = useTransition()
 
@@ -28,7 +29,7 @@ export function CategoryManager({
     setEditing(category ?? null)
     setName(category?.name ?? "")
     setIcon(category?.icon ?? "")
-    setColor(category?.color ?? "#64748B")
+    setColor(category?.color ?? DEFAULT_CATEGORY_COLOR)
     setError("")
   }
 
@@ -87,7 +88,7 @@ export function CategoryManager({
                 <td className="px-4 py-3">
                   <span
                     className="mr-2 inline-block h-4 w-4 rounded border align-middle"
-                    style={{ backgroundColor: category.color || "#64748B" }}
+                    style={{ backgroundColor: category.color || DEFAULT_CATEGORY_COLOR }}
                   />
                   {category.color || "Fallback"}
                 </td>

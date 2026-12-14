@@ -70,17 +70,17 @@ function KeepLocationVisible({
 function vertexIcon() {
   return L.divIcon({
     className: "!bg-transparent !border-0",
-    html: '<span style="display:block;width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid #2563eb;box-shadow:0 1px 5px #0008"></span>',
+    html: '<span style="display:block;width:14px;height:14px;border-radius:50%;background:var(--map-surface);border:3px solid var(--primary);box-shadow:0 1px 5px color-mix(in srgb,var(--foreground) 30%,transparent)"></span>',
     iconSize: [14, 14],
     iconAnchor: [7, 7],
   })
 }
 
 function entranceIcon(unsaved: boolean) {
-  const color = unsaved ? "#d97706" : "#059669"
+  const color = unsaved ? "var(--map-draft)" : "var(--path-accessible)"
   return L.divIcon({
     className: "!bg-transparent !border-0",
-    html: `<span style="display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};border:2px solid white;color:white;box-shadow:0 1px 5px #0008"><span style="transform:rotate(45deg);font:bold 13px sans-serif">E</span></span>`,
+    html: `<span style="display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:${color};border:2px solid var(--map-surface);color:var(--map-surface);box-shadow:0 1px 5px color-mix(in srgb,var(--foreground) 30%,transparent)"><span style="transform:rotate(45deg);font:bold 13px sans-serif">E</span></span>`,
     iconSize: [28, 28],
     iconAnchor: [14, 28],
   })
@@ -215,7 +215,7 @@ export default function BuildingMapCanvas({
         {drawingLatLngs.length > 0 && (
           <Polyline
             positions={drawingLatLngs}
-            pathOptions={{ color: "#2563eb", weight: 3, dashArray: "5 5" }}
+            pathOptions={{ color: "var(--primary)", weight: 3, dashArray: "5 5" }}
           />
         )}
         {drawingLatLngs.map((point, index) => (
@@ -224,9 +224,9 @@ export default function BuildingMapCanvas({
             center={point}
             radius={5}
             pathOptions={{
-              color: "white",
+              color: "var(--map-surface)",
               weight: 2,
-              fillColor: "#2563eb",
+              fillColor: "var(--primary)",
               fillOpacity: 1,
             }}
             eventHandlers={{

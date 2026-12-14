@@ -192,7 +192,7 @@ export function BuildingMapEditor({
           </p>
         </div>
         <span
-          className={`rounded-full px-2 py-1 text-xs font-medium ${outlineDirty || entrancesDirty ? "bg-amber-500/15 text-amber-700 dark:text-amber-300" : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"}`}
+          className={`rounded-full px-2 py-1 text-xs font-medium ${outlineDirty || entrancesDirty ? "bg-warning/15 text-warning" : "bg-success/15 text-success"}`}
         >
           {outlineDirty || entrancesDirty
             ? "Unsaved map changes"

@@ -6,8 +6,7 @@ export interface CodeBadgeProps {
 }
 
 /**
- * Renders a campus building code in a stencil font with a bold, high-contrast,
- * painted wall signage appearance. Renders nothing when code is null or empty.
+ * Renders a quiet campus building code label. Renders nothing when code is null or empty.
  */
 export function CodeBadge({ code, className }: CodeBadgeProps) {
   if (!code) {
@@ -18,7 +17,7 @@ export function CodeBadge({ code, className }: CodeBadgeProps) {
     <span
       data-testid="code-badge"
       className={cn(
-        "font-stencil inline-flex shrink-0 items-center rounded border-2 border-zinc-950 bg-amber-300 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-zinc-950 shadow-xs dark:border-amber-400 dark:bg-zinc-950 dark:text-amber-400",
+        "font-stencil inline-flex shrink-0 items-center rounded border border-border/80 bg-map-surface px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground",
         className
       )}
     >

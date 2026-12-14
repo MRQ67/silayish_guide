@@ -1,6 +1,7 @@
 import type { Category } from "./types"
 
-export const DEFAULT_CATEGORY_COLOR = "#64748b"
+// HTML color inputs require a concrete color value; visual rendering uses CSS tokens.
+export const DEFAULT_CATEGORY_COLOR = "#00529B"
 const HEX_COLOR = /^#[\da-fA-F]{6}$/
 
 export interface CategoryVisualStyle {
@@ -26,34 +27,26 @@ function legacyColor(name?: string | null): string {
     normalized.includes("school") ||
     normalized.includes("college")
   )
-    return "#2563eb"
+    return "var(--outline-academics)"
   if (normalized.includes("admin") || normalized.includes("office"))
-    return "#059669"
+    return "var(--outline-administration)"
   if (
     ["health", "clinic", "medical", "hospital", "facilit"].some((term) =>
       normalized.includes(term)
     )
   )
-    return "#f43f5e"
+    return "var(--outline-health)"
   if (["lib", "dorm", "student"].some((term) => normalized.includes(term)))
-    return "#9333ea"
-  return DEFAULT_CATEGORY_COLOR
+    return "var(--outline-student-life)"
+  return "var(--outline-default)"
 }
 
-function shade(hex: string, amount: number): string {
-  const n = Number.parseInt(hex.slice(1), 16)
-  const channels = [(n >> 16) & 255, (n >> 8) & 255, n & 255]
-  const result = channels.map((channel) => Math.round(channel * (1 - amount)))
-  return `#${result.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`
+function shade(color: string, amount: number): string {
+  return `color-mix(in srgb, ${color} ${(1 - amount) * 100}%, black)`
 }
 
-function tint(hex: string, amount: number): string {
-  const value = Number.parseInt(hex.slice(1), 16)
-  const channels = [(value >> 16) & 255, (value >> 8) & 255, value & 255]
-  return `#${channels
-    .map((channel) => Math.round(channel * amount + 255 * (1 - amount)))
-    .map((channel) => channel.toString(16).padStart(2, "0"))
-    .join("")}`
+function tint(color: string, amount: number): string {
+  return `color-mix(in srgb, ${color} ${amount * 100}%, white)`
 }
 
 export function resolveCategoryStyle(
@@ -71,8 +64,8 @@ export function resolveCategoryStyle(
     fill: color,
     selectedStroke: shade(color, 0.4),
     badgeBackground: tint(color, 0.12),
-    badgeText: "#1F2937",
-    badgeBorder: `${color}55`,
+    badgeText: "var(--foreground)",
+    badgeBorder: `color-mix(in srgb, ${color} 55%, transparent)`,
   }
 }
 

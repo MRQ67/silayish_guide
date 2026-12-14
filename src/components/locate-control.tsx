@@ -11,8 +11,8 @@ export function createUserLocationIcon() {
     className: "user-location-marker",
     html: `
       <div class="relative flex items-center justify-center w-6 h-6">
-        <span class="absolute inline-flex h-full w-full rounded-full bg-blue-500 opacity-75 animate-ping"></span>
-        <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-blue-600 border-2 border-white shadow-md"></span>
+        <span class="absolute inline-flex h-full w-full rounded-full bg-user-location opacity-35 animate-ping"></span>
+        <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-user-location border-2 border-white shadow-md"></span>
       </div>
     `,
     iconSize: [24, 24],
@@ -113,8 +113,8 @@ export function LocateControl({
               center={userPosition}
               radius={accuracy}
               pathOptions={{
-                color: "#3b82f6",
-                fillColor: "#3b82f6",
+                color: "var(--user-location)",
+                fillColor: "var(--user-location)",
                 fillOpacity: 0.15,
                 weight: 1,
               }}
@@ -161,7 +161,7 @@ export function LocateControl({
           title="Locate me on campus"
           className={cn(
             "flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/95 dark:bg-card/95 shadow-lg backdrop-blur-sm transition-all hover:bg-muted hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-            userPosition ? "border-primary text-primary" : "text-blue-600 dark:text-blue-400"
+            userPosition ? "border-primary text-primary" : "text-user-location"
           )}
         >
           {locating ? (

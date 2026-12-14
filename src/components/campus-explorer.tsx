@@ -612,7 +612,7 @@ export function CampusExplorer({
               className={cn(
                 "rounded-full p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isListeningVoice
-                  ? "bg-rose-500/20 text-rose-600 animate-pulse"
+                  ? "bg-primary/15 text-primary animate-pulse"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground"
               )}
             >
@@ -649,7 +649,7 @@ export function CampusExplorer({
           className={cn(
             "flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             selectedCategoryId === null
-              ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm"
+              ? "bg-primary text-primary-foreground shadow-sm"
               : "bg-background/90 dark:bg-card/90 backdrop-blur-md border border-border/70 text-foreground hover:bg-muted/80"
           )}
         >
@@ -686,7 +686,7 @@ export function CampusExplorer({
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected
-                  ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 shadow-sm font-semibold"
+                  ? "bg-primary text-primary-foreground shadow-sm font-semibold"
                   : "bg-background/90 dark:bg-card/90 backdrop-blur-md border border-border/70 text-foreground hover:bg-muted/80"
               )}
             >
@@ -735,7 +735,7 @@ export function CampusExplorer({
         className={cn(
           "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "locations"
-            ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold shadow-xs"
+            ? "bg-primary text-primary-foreground font-semibold shadow-xs"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
@@ -759,7 +759,7 @@ export function CampusExplorer({
         className={cn(
           "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "services"
-            ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold shadow-xs"
+            ? "bg-primary text-primary-foreground font-semibold shadow-xs"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
@@ -783,7 +783,7 @@ export function CampusExplorer({
         className={cn(
           "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "saved"
-            ? "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-semibold shadow-xs"
+            ? "bg-primary text-primary-foreground font-semibold shadow-xs"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
@@ -841,7 +841,7 @@ export function CampusExplorer({
         ref={panelRef}
         aria-label="Campus Directory"
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[28px] border-t border-border/80 bg-[#FAF9F6]/95 dark:bg-card/95 backdrop-blur-md shadow-2xl transition-[height] duration-200 ease-out md:transition-none",
+          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[28px] border-t border-border/80 bg-map-surface/95 backdrop-blur-md shadow-2xl transition-[height] duration-200 ease-out md:transition-none",
           isPanelDragging ? "transition-none" : "",
           panelHeight === null
             ? snapClasses[sheetSnap]
@@ -912,7 +912,7 @@ export function CampusExplorer({
             className={cn(
               "flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               sortByNearest
-                ? "bg-blue-600 text-white"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
