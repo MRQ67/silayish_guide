@@ -4,6 +4,7 @@ import { useActionState } from "react"
 import { useSearchParams } from "next/navigation"
 import { loginAction } from "@/app/admin/actions"
 import { Button } from "@/components/ui/button"
+import { GlassInput } from "@/components/liquid-glass/glass-input"
 
 export function LoginForm() {
   const searchParams = useSearchParams()
@@ -33,13 +34,13 @@ export function LoginForm() {
         >
           Email address
         </label>
-        <input
+        <GlassInput
           id="email"
           name="email"
           type="email"
           autoComplete="email"
           required
-          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+          className="mt-1 w-full"
           placeholder="admin@example.com"
         />
       </div>
@@ -50,13 +51,13 @@ export function LoginForm() {
         >
           Password
         </label>
-        <input
+        <GlassInput
           id="password"
           name="password"
           type="password"
           autoComplete="current-password"
           required
-          className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+          className="mt-1 w-full"
         />
       </div>
       <Button type="submit" disabled={isPending} className="w-full">

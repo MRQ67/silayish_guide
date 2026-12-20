@@ -46,7 +46,7 @@ function shade(color: string, amount: number): string {
 }
 
 function tint(color: string, amount: number): string {
-  return `color-mix(in srgb, ${color} ${amount * 100}%, white)`
+  return `color-mix(in srgb, ${color} ${amount * 100}%, var(--card))`
 }
 
 export function resolveCategoryStyle(

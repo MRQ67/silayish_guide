@@ -1,10 +1,10 @@
 # ddu-campus-guide
 
-Dire Dawa University (DDU) campus navigation and service information system.
+Dire Dawa University (DDU) campus directory for locations and campus services.
 
 ## Overview
 
-A modern web application designed to help students, staff, and visitors navigate the Dire Dawa University campus, discover buildings, facilities, rooms, and access campus services.
+A web application for students, staff, and visitors to search and filter campus locations, read location details, save places, and explore campus services. Internal walking routes are not currently available; they require verified campus path and entrance connections.
 
 ## Tech Stack
 
@@ -116,7 +116,7 @@ All scripts must be run with `pnpm`:
 Database migrations and seed files are located in the `supabase/` folder:
 
 - `supabase/migrations/20261013000000_initial_schema.sql`: Contains tables (`categories`, `locations`, `services`, `feedback_reports`, `profiles`) with Row Level Security (RLS) policies.
-- `supabase/seed.sql`: Contains 5 sample locations across the Dire Dawa University campus, sample categories, and services for testing navigation.
+- `supabase/seed.sql`: Optional example data for local development. It is not verified input for live campus routes.
 
 ## Contributing and CI
 

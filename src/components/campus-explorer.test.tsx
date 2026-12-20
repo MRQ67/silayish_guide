@@ -207,6 +207,24 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
     expect(screen.getByTestId("featured-location-card")).toBeDefined()
   })
 
+  it("explains when walking directions are unavailable because route data is missing", () => {
+    render(
+      <CampusExplorer
+        initialLocations={sampleLocations}
+        initialCategories={sampleCategories}
+        routingDataError="Campus walking routes are not available yet because verified path connections have not been entered."
+      />
+    )
+
+    fireEvent.click(screen.getAllByTestId("location-list-item")[0])
+    fireEvent.click(screen.getByTestId("featured-directions-button"))
+
+    expect(screen.getByRole("status").textContent).toContain(
+      "verified path connections have not been entered"
+    )
+    expect(screen.queryByLabelText("Destination building")).toBeNull()
+  })
+
   it("switches to services tab when Services button is clicked", () => {
     render(
       <CampusExplorer

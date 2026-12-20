@@ -17,7 +17,6 @@ import {
   Layers,
   MapPin,
   Mic,
-  Search,
   SlidersHorizontal,
   Sparkles,
   X,
@@ -47,6 +46,11 @@ import { useLanguage } from "@/components/language-provider"
 import { getLocalizedCategoryName, translations } from "@/lib/i18n"
 import type { Locale, TranslationDictionary } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
+import { GlassLens } from "@/components/liquid-glass/glass-lens"
+import { GlassSearch, type GlassSearchLayer } from "@/components/liquid-glass/glass-search"
+import { GlassSelect } from "@/components/liquid-glass/glass-select"
+import { Checkbox } from "@/components/liquid-glass/controls/Checkbox"
 import { resolveCategoryStyle } from "@/lib/category-style"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -79,6 +83,7 @@ export interface CampusExplorerProps {
   initialPedestrianConnections?: PedestrianPathConnection[]
   initialEntrances?: LocationEntrance[]
   routingDataError?: string | null
+  walkingDirectionsEnabled?: boolean
 }
 
 export function CampusExplorer({
@@ -90,6 +95,7 @@ export function CampusExplorer({
   initialPedestrianConnections = [],
   initialEntrances = [],
   routingDataError = null,
+  walkingDirectionsEnabled = false,
 }: CampusExplorerProps) {
   let locale: Locale = "en"
   let t: TranslationDictionary = translations.en
@@ -143,11 +149,11 @@ export function CampusExplorer({
   const buildingsWithEntrances = useMemo(() => initialLocations.filter((location) => initialEntrances.some((entrance) => entrance.location_id === location.id)), [initialLocations, initialEntrances])
   const destinationEntrances = useMemo(() => initialEntrances.filter((entrance) => entrance.location_id === destinationBuildingId), [initialEntrances, destinationBuildingId])
   const routeResult: RouteResult | null = useMemo(() => {
-    if (!isRoutingActive || !destinationEntranceId) return null
+    if (!walkingDirectionsEnabled || !isRoutingActive || !destinationEntranceId) return null
     if (routeFromGps) return userLocation ? calculateRouteFromGps(routingData, { lat: userLocation[0], lng: userLocation[1] }, destinationEntranceId, wheelchairRoute) : null
     if (!startEntranceId) return null
     return calculatePedestrianRoute(routingData, startEntranceId, destinationEntranceId, wheelchairRoute)
-  }, [isRoutingActive, destinationEntranceId, startEntranceId, routeFromGps, userLocation, wheelchairRoute, routingData])
+  }, [walkingDirectionsEnabled, isRoutingActive, destinationEntranceId, startEntranceId, routeFromGps, userLocation, wheelchairRoute, routingData])
   const routePositions = routeResult?.status === "ok" ? routeResult.route.coordinates.map(([lng, lat]) => [lat, lng] as [number, number]) : null
   const [isListeningVoice, setIsListeningVoice] = useState(false)
 
@@ -206,6 +212,21 @@ export function CampusExplorer({
     }
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name))
   }, [initialCategories, initialLocations])
+
+  const searchLayers = useMemo<GlassSearchLayer[]>(() => [{
+    value: "campus-locations",
+    label: t.placesTab,
+    icon: <MapPin aria-hidden="true" />,
+    items: initialLocations.map((location) => ({
+      value: location.id,
+      label: location.name,
+      description: location.category
+        ? getLocalizedCategoryName(location.category.name, locale)
+        : location.type,
+      keywords: [location.code ?? "", location.type].filter(Boolean),
+      icon: <MapPin aria-hidden="true" />,
+    })),
+  }], [initialLocations, locale, t.placesTab])
 
   // Compute location count per category
   const categoryCounts = useMemo(() => {
@@ -590,76 +611,80 @@ export function CampusExplorer({
       </div>
 
       {/* Search Input Row with Sliders Button */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1 flex items-center">
-          <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-muted-foreground" />
-          <input
-            type="text"
-            aria-label={t.searchPlaceholder}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+      <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-1">
+          <GlassSearch
+            layers={searchLayers}
+            label={t.searchPlaceholder}
             placeholder={t.searchPlaceholder}
-            className="h-11 w-full rounded-full border border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md pl-10 pr-24 text-sm text-foreground placeholder:text-muted-foreground shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            value={searchQuery}
+            onQueryChange={setSearchQuery}
+            onAction={(item) => {
+              const location = initialLocations.find((candidate) => candidate.id === item.value)
+              if (location) handleSelectLocation(location)
+            }}
+            empty={t.noLocationsFound}
+            limit={8}
+            className="w-full min-w-0"
           />
-          <div className="absolute right-2 flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             {searchQuery && (
-              <button
+              <GlassButton
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label={t.clearSearch}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                size="md"
+                pull={false}
+                className="h-11 w-11 rounded-full px-0 text-muted-foreground"
               >
                 <X className="h-3.5 w-3.5" />
-              </button>
+              </GlassButton>
             )}
-            <button
+            <GlassButton
               type="button"
               onClick={handleVoiceSearch}
               aria-label={t.voiceSearch}
               title={t.voiceSearch}
+              size="md"
+              pull={false}
+              material={isListeningVoice ? "tinted" : "clear"}
               className={cn(
-                "flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isListeningVoice
-                  ? "bg-primary/15 text-primary animate-pulse"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                "h-11 w-11 rounded-full px-0 text-muted-foreground",
+                isListeningVoice && "animate-pulse border-primary/40 bg-primary/15 text-primary"
               )}
             >
               <Mic className="h-4 w-4" />
-            </button>
+            </GlassButton>
           </div>
         </div>
 
         {/* Filter Sliders Toggle Button (Mockup style) */}
-        <button
+        <GlassButton
           type="button"
           data-testid="filter-sliders-button"
           onClick={() => setSortByNearest((prev) => !prev)}
           aria-label={sortByNearest ? "Clear distance sort" : "Sort by nearest"}
           title={sortByNearest ? "Sorted by closest" : "Sort by closest"}
-          className={cn(
-            "hidden h-11 w-11 shrink-0 items-center justify-center rounded-full border shadow-sm transition-all active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:flex",
-            sortByNearest
-              ? "border-primary bg-primary text-primary-foreground shadow-md"
-              : "border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md text-foreground hover:bg-muted/70"
-          )}
+          size="md"
+          pull={false}
+          material={sortByNearest ? "tinted" : "clear"}
+          className={cn("hidden h-11 w-11 rounded-full px-0 md:inline-flex", sortByNearest ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground")}
         >
           <SlidersHorizontal className="h-4 w-4" />
-        </button>
+        </GlassButton>
       </div>
 
       {/* Category Filter Pills (Mockup: All, Academics, Admin, Health, etc.) */}
       <div className={cn("flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar", panelSnap === "peek" && "hidden md:flex")}>
-        <button
+        <GlassButton
           type="button"
           data-testid="category-chip-all"
           onClick={() => setSelectedCategoryId(null)}
           aria-pressed={selectedCategoryId === null}
-          className={cn(
-            "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            selectedCategoryId === null
-              ? "bg-primary text-primary-foreground shadow-sm"
-              : "bg-background/90 dark:bg-card/90 backdrop-blur-md border border-border/70 text-foreground hover:bg-muted/80"
-          )}
+          size="sm"
+          pull={false}
+          material={selectedCategoryId === null ? "tinted" : "clear"}
+          className={cn("min-h-11 shrink-0 rounded-full px-4 text-xs", selectedCategoryId === null ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground")}
         >
           <Layers className="h-3.5 w-3.5" />
           <span>{t.allCategories}</span>
@@ -673,7 +698,7 @@ export function CampusExplorer({
           >
             {initialLocations.length}
           </span>
-        </button>
+        </GlassButton>
 
         {categories.map((cat) => {
           const isSelected = selectedCategoryId === cat.id
@@ -681,7 +706,7 @@ export function CampusExplorer({
           const localizedName = getLocalizedCategoryName(cat.name, locale)
 
           return (
-            <button
+            <GlassButton
               key={cat.id}
               type="button"
               data-testid={`category-chip-${cat.id}`}
@@ -691,17 +716,15 @@ export function CampusExplorer({
                 )
               }
               aria-pressed={isSelected}
-              className={cn(
-                "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all shadow-xs active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                isSelected
-                  ? "bg-primary text-primary-foreground shadow-sm font-semibold"
-                  : "bg-background/90 dark:bg-card/90 backdrop-blur-md border border-border/70 text-foreground hover:bg-muted/80"
-              )}
+              size="sm"
+              pull={false}
+              material={isSelected ? "tinted" : "clear"}
+              className={cn("min-h-11 shrink-0 rounded-full px-3.5 text-xs", isSelected ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-card text-foreground")}
             >
               <CategoryIcon
                 iconName={cat.icon}
                 className="h-3.5 w-3.5"
-                style={{ color: resolveCategoryStyle(cat).color }}
+                style={isSelected ? undefined : { color: resolveCategoryStyle(cat).color }}
               />
               <span>{localizedName}</span>
               <span
@@ -714,7 +737,7 @@ export function CampusExplorer({
               >
                 {count}
               </span>
-            </button>
+            </GlassButton>
           )
         })}
       </div>
@@ -726,8 +749,10 @@ export function CampusExplorer({
     <div
       role="tablist"
       aria-label="Campus Directory sections"
-      className="flex items-center rounded-full border border-border/80 bg-background/95 dark:bg-card/95 backdrop-blur-md p-1 shadow-lg pointer-events-auto"
+      data-glass-host=""
+      className="relative isolate flex items-center rounded-full border border-border bg-card p-1 pointer-events-auto"
     >
+      <GlassLens value={activeTab} />
       <button
         type="button"
         role="tab"
@@ -741,14 +766,15 @@ export function CampusExplorer({
         }}
         onKeyDown={(e) => handleDockKeyDown(e, "locations")}
         className={cn(
-          "flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "relative z-10 flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "locations"
-            ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+            ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
-        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.placesTab}</span>
+        {activeTab === "locations" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
+        <MapPin className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
+        <span className="relative z-20">{t.placesTab}</span>
       </button>
 
       <button
@@ -765,14 +791,15 @@ export function CampusExplorer({
         }}
         onKeyDown={(e) => handleDockKeyDown(e, "services")}
         className={cn(
-          "flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "relative z-10 flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "services"
-            ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+            ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
-        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{t.servicesTab}</span>
+        {activeTab === "services" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
+        <Sparkles className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
+        <span className="relative z-20">{t.servicesTab}</span>
       </button>
 
       <button
@@ -789,14 +816,15 @@ export function CampusExplorer({
         }}
         onKeyDown={(e) => handleDockKeyDown(e, "saved")}
         className={cn(
-          "flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "relative z-10 flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           activeTab === "saved"
-            ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+            ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
             : "text-muted-foreground hover:text-foreground"
         )}
       >
-        <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>
+        {activeTab === "saved" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
+        <Bookmark className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
+        <span className="relative z-20">
           {t.savedTab} {bookmarks.length > 0 && `(${bookmarks.length})`}
         </span>
       </button>
@@ -815,7 +843,7 @@ export function CampusExplorer({
   return (
     <div className="relative flex h-dvh w-full flex-col font-sans md:flex-row overflow-hidden bg-background">
       {/* Top Floating Header on Mobile (Search & Category Filters) */}
-      <div className={cn("md:hidden absolute top-0 left-0 right-0 z-[400] px-3 pb-3 sm:px-4 sm:pb-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] bg-gradient-to-b from-background/90 via-background/60 to-transparent pointer-events-none", panelSnap === "peek" ? "block" : "hidden")}>
+      <div className={cn("md:hidden absolute top-0 left-0 right-0 z-[400] px-3 pb-3 sm:px-4 sm:pb-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] bg-gradient-to-b from-background/90 via-background/60 to-transparent pointer-events-none", panelSnap === "full" ? "hidden" : "block")}>
         <div className="pointer-events-auto max-w-lg mx-auto">
           {FilterHeaderContent}
         </div>
@@ -851,7 +879,7 @@ export function CampusExplorer({
         ref={panelRef}
         aria-label="Campus Directory"
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[28px] border-t border-border/80 bg-map-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md shadow-2xl transition-[height] duration-200 ease-out md:transition-none",
+          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[20px] border-t border-border bg-map-surface pb-[env(safe-area-inset-bottom)] transition-[height] duration-200 ease-out md:transition-none",
           isPanelDragging ? "transition-none" : "",
           panelHeight === null
             ? snapClasses[sheetSnap]
@@ -912,21 +940,19 @@ export function CampusExplorer({
             )}
           </div>
 
-          {panelSnap !== "peek" && <button
+          {panelSnap !== "peek" && <GlassButton
             type="button"
             data-testid="nearby-sort-toggle"
             onClick={() => setSortByNearest((prev) => !prev)}
             aria-pressed={sortByNearest}
-            className={cn(
-              "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-3 py-1 font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              sortByNearest
-                ? "bg-primary text-primary-foreground"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            )}
+            size="sm"
+            pull={false}
+            material={sortByNearest ? "tinted" : "clear"}
+            className={cn("min-h-11 gap-1 rounded-full px-3 font-semibold", sortByNearest ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}
           >
             <span>{t.closest}</span>
             <ArrowUpDown className="h-3 w-3" />
-          </button>}
+          </GlassButton>}
         </div>
 
         {/* Sheet / Panel Body */}
@@ -934,34 +960,23 @@ export function CampusExplorer({
           {isRoutingActive && (
             <div className="shrink-0 space-y-3 border-b border-border bg-background p-3 sm:p-4">
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold">Walking directions</h2>
-                <button type="button" onClick={() => { setIsRoutingActive(false); setRouteMessage(null) }} className="min-h-11 px-2 text-sm text-muted-foreground underline">Clear route</button>
+                <h2 className="font-semibold">Walking route status</h2>
+                <GlassButton type="button" onClick={() => { setIsRoutingActive(false); setRouteMessage(null) }} size="sm" material="clear" pull={false} className="min-h-11 px-2 text-sm text-muted-foreground underline">Close route status</GlassButton>
               </div>
-              {routingDataError ? <p role="alert" className="text-sm text-destructive">{routingDataError}</p> : (
+              {!walkingDirectionsEnabled ? (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {routingDataError ?? "Internal walking routes remain disabled until campus route coverage is verified and tested."}
+                </p>
+              ) : routingDataError ? <p role="status" className="text-sm text-muted-foreground">{routingDataError}</p> : (
                 <>
-                  <label className="block text-xs font-medium">Destination building
-                    <select aria-label="Destination building" className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-sm" value={destinationBuildingId} onChange={(event) => { setDestinationBuildingId(event.target.value); const first = initialEntrances.find((entrance) => entrance.location_id === event.target.value); setDestinationEntranceId(first?.id ?? "") }}>
-                      <option value="">Choose a building</option>
-                      {buildingsWithEntrances.map((building) => <option key={building.id} value={building.id}>{building.name}</option>)}
-                    </select>
-                  </label>
-                  <label className="block text-xs font-medium">Destination entrance
-                    <select aria-label="Destination entrance" className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-sm" value={destinationEntranceId} onChange={(event) => setDestinationEntranceId(event.target.value)}>
-                      <option value="">Choose an entrance</option>
-                      {destinationEntrances.map((entrance) => <option key={entrance.id} value={entrance.id}>{entrance.name}</option>)}
-                    </select>
-                  </label>
+                  <GlassSelect label="Destination building" className="min-w-0" value={destinationBuildingId} onValueChange={(next) => { const id = next ?? ""; setDestinationBuildingId(id); const first = initialEntrances.find((entrance) => entrance.location_id === id); setDestinationEntranceId(first?.id ?? "") }} options={[{ value: "", label: "Choose a building" }, ...buildingsWithEntrances.map((building) => ({ value: building.id, label: building.name }))]} />
+                  <GlassSelect label="Destination entrance" className="min-w-0" value={destinationEntranceId} onValueChange={(next) => setDestinationEntranceId(next ?? "")} options={[{ value: "", label: "Choose an entrance" }, ...destinationEntrances.map((entrance) => ({ value: entrance.id, label: entrance.name }))]} />
                   <div className="flex gap-2">
-                    <button type="button" onClick={requestGpsRoute} aria-pressed={routeFromGps} className={cn("min-h-11 flex-1 rounded-md border px-2 py-2 text-xs", routeFromGps && "border-primary bg-primary/10")}>Use my location</button>
-                    <button type="button" onClick={() => { setRouteFromGps(false); setRouteMessage(null) }} aria-pressed={!routeFromGps} className={cn("min-h-11 flex-1 rounded-md border px-2 py-2 text-xs", !routeFromGps && "border-primary bg-primary/10")}>Choose starting entrance</button>
+                    <GlassButton type="button" size="sm" material={routeFromGps ? "tinted" : "clear"} pull={false} onClick={requestGpsRoute} aria-pressed={routeFromGps} className={cn("min-h-11 flex-1 rounded-md px-2 text-xs", routeFromGps && "border-primary bg-primary/10")}>Use my location</GlassButton>
+                    <GlassButton type="button" size="sm" material={!routeFromGps ? "tinted" : "clear"} pull={false} onClick={() => { setRouteFromGps(false); setRouteMessage(null) }} aria-pressed={!routeFromGps} className={cn("min-h-11 flex-1 rounded-md px-2 text-xs", !routeFromGps && "border-primary bg-primary/10")}>Choose starting entrance</GlassButton>
                   </div>
-                  {!routeFromGps && <label className="block text-xs font-medium">Starting entrance
-                    <select aria-label="Starting entrance" className="mt-1 min-h-11 w-full rounded-md border bg-background p-2 text-sm" value={startEntranceId} onChange={(event) => setStartEntranceId(event.target.value)}>
-                      <option value="">Choose an entrance</option>
-                      {initialEntrances.map((entrance) => <option key={entrance.id} value={entrance.id}>{initialLocations.find((location) => location.id === entrance.location_id)?.name ?? "Building"} — {entrance.name}</option>)}
-                    </select>
-                  </label>}
-                  <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={wheelchairRoute} onChange={(event) => setWheelchairRoute(event.target.checked)} /> Wheelchair accessible route</label>
+                  {!routeFromGps && <GlassSelect label="Starting entrance" className="min-w-0" value={startEntranceId} onValueChange={(next) => setStartEntranceId(next ?? "")} options={[{ value: "", label: "Choose an entrance" }, ...initialEntrances.map((entrance) => ({ value: entrance.id, label: `${initialLocations.find((location) => location.id === entrance.location_id)?.name ?? "Building"} — ${entrance.name}` }))]} />}
+                  <Checkbox checked={wheelchairRoute} onChange={setWheelchairRoute} label="Wheelchair accessible route" color="#176b55" />
                   {routeLoading && <p role="status" className="text-sm text-muted-foreground">Finding your location…</p>}
                   {routeMessage && <p role="alert" className="text-sm text-destructive">{routeMessage}</p>}
                   {routeResult?.status === "no-route" && <p role="status" className="text-sm text-amber-700 dark:text-amber-300">{routeResult.reason}</p>}
@@ -1082,13 +1097,16 @@ export function CampusExplorer({
                           ? t.noLocationsHint
                           : `${t.noLocationsFound}. ${t.noLocationsHint}`}
                       </p>
-                      <button
+                      <GlassButton
                         type="button"
+                        size="sm"
+                        material="clear"
+                        pull={false}
                         onClick={handleClearFilters}
-                        className="mt-3 min-h-11 px-2 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="mt-3 min-h-11 rounded-md px-2 text-xs font-medium text-primary hover:underline"
                       >
                         {t.clearFilters}
-                      </button>
+                      </GlassButton>
                     </div>
                   ) : (
                     <div className="flex flex-col gap-2.5">

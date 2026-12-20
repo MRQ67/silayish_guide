@@ -7,6 +7,8 @@ import type { Location } from "@/lib/types"
 import { searchLocations } from "@/lib/search"
 import { CodeBadge } from "@/components/code-badge"
 import { Button } from "@/components/ui/button"
+import { GlassInput } from "@/components/liquid-glass/glass-input"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 import { deleteLocationAction } from "@/app/admin/actions"
 
 export interface AdminLocationItem extends Location {
@@ -61,30 +63,39 @@ export function LocationsTable({ initialLocations }: LocationsTableProps) {
           className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
         >
           <span>{error}</span>
-          <button
+          <GlassButton
             type="button"
+            material="clear"
+            pull={false}
             onClick={() => setError(null)}
-            className="text-xs font-semibold hover:underline"
+            className="min-h-11 rounded-md px-2 text-xs font-semibold hover:underline"
           >
             Dismiss
-          </button>
+          </GlassButton>
         </div>
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
-          <input
+          <GlassInput
             type="search"
+            aria-label="Search locations"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onValueChange={setQuery}
             placeholder="Search by name, description, or code (e.g. B-002)..."
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="w-full"
           />
         </div>
 
-        <Link href="/admin/locations/new">
-          <Button>+ New location</Button>
-        </Link>
+        <GlassButton
+          asChild
+          size="sm"
+          material="tinted"
+          pull={false}
+          className="min-h-10 rounded-lg border-primary bg-primary px-3 text-sm text-primary-foreground hover:bg-primary/85"
+        >
+          <Link href="/admin/locations/new">+ New location</Link>
+        </GlassButton>
       </div>
 
       <div className="overflow-x-auto rounded-lg border border-border bg-card shadow-xs">
@@ -148,11 +159,15 @@ export function LocationsTable({ initialLocations }: LocationsTableProps) {
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
-                      <Link href={`/admin/locations/${loc.id}/edit`}>
-                        <Button variant="outline" size="xs">
-                          Edit
-                        </Button>
-                      </Link>
+                      <GlassButton
+                        asChild
+                        size="sm"
+                        material="clear"
+                        pull={false}
+                        className="min-h-9 rounded-lg border-border bg-card px-2.5 text-xs text-foreground hover:bg-muted"
+                      >
+                        <Link href={`/admin/locations/${loc.id}/edit`}>Edit</Link>
+                      </GlassButton>
                       <Button
                         variant="destructive"
                         size="xs"

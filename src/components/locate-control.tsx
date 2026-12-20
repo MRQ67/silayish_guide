@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { Circle, Marker, Popup, useMap } from "react-leaflet"
 import L from "leaflet"
 import { Navigation } from "lucide-react"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 import { cn } from "@/lib/utils"
 
 export function createUserLocationIcon() {
@@ -145,13 +146,15 @@ export function LocateControl({
           <div
             role="alert"
             data-testid="locate-error"
-            className="max-w-[220px] rounded-md bg-destructive/90 px-2.5 py-1.5 text-xs text-destructive-foreground shadow-md backdrop-blur"
+            className="max-w-[220px] rounded-md bg-destructive px-2.5 py-1.5 text-xs text-destructive-foreground"
           >
             {errorMessage}
           </div>
         )}
-        <button
+        <GlassButton
           type="button"
+          material="tinted"
+          pull={false}
           data-testid="locate-me-button"
           onClick={handleLocate}
           disabled={locating}
@@ -160,7 +163,7 @@ export function LocateControl({
           }
           title="Locate me on campus"
           className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-full border border-border/80 bg-background/95 dark:bg-card/95 shadow-lg backdrop-blur-sm transition-all hover:bg-muted hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
+            "flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
             userPosition ? "border-primary text-primary" : "text-user-location"
           )}
         >
@@ -178,7 +181,7 @@ export function LocateControl({
               aria-hidden="true"
             />
           )}
-        </button>
+        </GlassButton>
       </div>
     </>
   )

@@ -50,52 +50,52 @@ describe("label placement helper with concave shape", () => {
 })
 
 describe("category color mapping", () => {
-  it("maps academic category to blue tones", () => {
+  it("maps academic category to campus green tones", () => {
     const colors = getCategoryColors("Academics")
-    expect(colors.stroke).toBe("#1c4ab0")
-    expect(colors.fill).toBe("#2563eb")
+    expect(colors.stroke).toBe("color-mix(in srgb, var(--outline-academics) 75%, black)")
+    expect(colors.fill).toBe("var(--outline-academics)")
   })
 
-  it("maps administration category to amber tones", () => {
+  it("maps administration category to muted green tones", () => {
     const colors = getCategoryColors("Administration Building")
-    expect(colors.stroke).toBe("#04714f")
-    expect(colors.fill).toBe("#059669")
+    expect(colors.stroke).toBe("color-mix(in srgb, var(--outline-administration) 75%, black)")
+    expect(colors.fill).toBe("var(--outline-administration)")
   })
 
-  it("maps student life category to green tones", () => {
+  it("maps student life category to muted green tones", () => {
     const colors = getCategoryColors("Student Life")
-    expect(colors.stroke).toBe("#6e26b0")
-    expect(colors.fill).toBe("#9333ea")
+    expect(colors.stroke).toBe("color-mix(in srgb, var(--outline-student-life) 75%, black)")
+    expect(colors.fill).toBe("var(--outline-student-life)")
   })
 
-  it("maps healthcare / facilities category to red/rose tones", () => {
+  it("maps healthcare / facilities category to amber tones", () => {
     const colors = getCategoryColors("Healthcare & Facilities")
-    expect(colors.stroke).toBe("#b72f47")
-    expect(colors.fill).toBe("#f43f5e")
+    expect(colors.stroke).toBe("color-mix(in srgb, var(--outline-health) 75%, black)")
+    expect(colors.fill).toBe("var(--outline-health)")
   })
 
-  it("falls back to slate gray for unknown or empty categories", () => {
+  it("falls back to the campus accent for unknown or empty categories", () => {
     const emptyColors = getCategoryColors(null)
-    expect(emptyColors.stroke).toBe("#4b5768")
-    expect(emptyColors.fill).toBe("#64748b")
+    expect(emptyColors.stroke).toBe("color-mix(in srgb, var(--outline-default) 75%, black)")
+    expect(emptyColors.fill).toBe("var(--outline-default)")
 
     const unknownColors = getCategoryColors("Other Category")
-    expect(unknownColors.stroke).toBe("#4b5768")
-    expect(unknownColors.fill).toBe("#64748b")
+    expect(unknownColors.stroke).toBe("color-mix(in srgb, var(--outline-default) 75%, black)")
+    expect(unknownColors.fill).toBe("var(--outline-default)")
   })
 
   it("adjusts fillOpacity and border weights on hover and selected states", () => {
     const normal = getOutlineStyle("Academics", false, false)
-    expect(normal.fillOpacity).toBe(0.25)
-    expect(normal.weight).toBe(1.5)
+    expect(normal.fillOpacity).toBe(0.36)
+    expect(normal.weight).toBe(2.25)
 
     const hovered = getOutlineStyle("Academics", false, true)
-    expect(hovered.fillOpacity).toBe(0.45)
-    expect(hovered.weight).toBe(2)
+    expect(hovered.fillOpacity).toBe(0.48)
+    expect(hovered.weight).toBe(2.75)
 
     const selected = getOutlineStyle("Academics", true, false)
-    expect(selected.fillOpacity).toBe(0.55)
-    expect(selected.weight).toBe(3)
+    expect(selected.fillOpacity).toBe(0.58)
+    expect(selected.weight).toBe(3.5)
   })
 })
 

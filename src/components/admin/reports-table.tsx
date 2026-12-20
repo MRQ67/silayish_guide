@@ -4,7 +4,7 @@ import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { CodeBadge } from "@/components/code-badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { Button } from "@/components/ui/button"
 import type { FeedbackStatus } from "@/lib/types"
 import {
   deleteReportAction,
@@ -12,6 +12,8 @@ import {
 } from "@/app/admin/reports/actions"
 import { formatDate } from "@/lib/report-utils"
 import { cn } from "@/lib/utils"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
+import { GlassLens } from "@/components/liquid-glass/glass-lens"
 
 export interface AdminReportItem {
   id: string
@@ -108,23 +110,27 @@ export function ReportsTable({
           className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
         >
           <span>{error}</span>
-          <button
+          <GlassButton
             type="button"
+            material="clear"
+            pull={false}
             onClick={() => setError(null)}
-            className="text-xs font-semibold hover:underline"
+            className="min-h-11 rounded-md px-2 text-xs font-semibold hover:underline"
           >
             Dismiss
-          </button>
+          </GlassButton>
         </div>
       )}
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div
-          className="flex items-center gap-1.5"
+          className="relative isolate flex items-center gap-1 rounded-full border border-border bg-card p-1"
           role="tablist"
           aria-label="Status filters"
+          data-glass-host=""
         >
+          <GlassLens value={currentStatus} />
           {STATUS_FILTERS.map((filter) => {
             const isActive = currentStatus === filter.value
             return (
@@ -134,13 +140,20 @@ export function ReportsTable({
                 role="tab"
                 aria-selected={isActive}
                 className={cn(
-                  "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                  "relative z-10 inline-flex min-h-11 items-center justify-center rounded-full px-3.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   isActive
-                    ? "bg-primary text-primary-foreground font-semibold shadow-xs"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {filter.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    data-glass-highlight=""
+                    className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0"
+                  />
+                )}
+                <span className="relative z-20">{filter.label}</span>
               </Link>
             )
           })}
@@ -362,13 +375,20 @@ export function ReportsTable({
           className="flex items-center gap-2"
         >
           {hasPrevious ? (
-            <Link
-              href={`/admin/reports?status=${currentStatus}&page=${currentPage - 1}`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-              aria-label="Previous page"
+            <GlassButton
+              asChild
+              size="sm"
+              material="clear"
+              pull={false}
+              className="min-h-11 rounded-lg border-border bg-card px-3 text-xs text-foreground hover:bg-muted"
             >
-              Previous
-            </Link>
+              <Link
+                href={`/admin/reports?status=${currentStatus}&page=${currentPage - 1}`}
+                aria-label="Previous page"
+              >
+                Previous
+              </Link>
+            </GlassButton>
           ) : (
             <Button
               variant="outline"
@@ -381,13 +401,20 @@ export function ReportsTable({
           )}
 
           {hasNext ? (
-            <Link
-              href={`/admin/reports?status=${currentStatus}&page=${currentPage + 1}`}
-              className={buttonVariants({ variant: "outline", size: "sm" })}
-              aria-label="Next page"
+            <GlassButton
+              asChild
+              size="sm"
+              material="clear"
+              pull={false}
+              className="min-h-11 rounded-lg border-border bg-card px-3 text-xs text-foreground hover:bg-muted"
             >
-              Next
-            </Link>
+              <Link
+                href={`/admin/reports?status=${currentStatus}&page=${currentPage + 1}`}
+                aria-label="Next page"
+              >
+                Next
+              </Link>
+            </GlassButton>
           ) : (
             <Button variant="outline" size="sm" disabled aria-label="Next page">
               Next

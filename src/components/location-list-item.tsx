@@ -113,7 +113,7 @@ export function LocationListItem({
         onClick={() => onClick(location)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "group flex min-h-11 w-full cursor-pointer items-center justify-between rounded-2xl border border-border/70 bg-card p-3 font-sans text-card-foreground shadow-2xs transition-all hover:bg-muted/40 hover:border-border active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "group flex min-h-11 w-full cursor-pointer items-center justify-between border-b border-border/70 bg-transparent px-2 py-3 font-sans text-card-foreground transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
@@ -127,7 +127,7 @@ export function LocationListItem({
       id={`location-item-${location.id}`}
       data-testid="location-list-item"
       className={cn(
-        "flex min-h-11 w-full items-center justify-between rounded-2xl border border-border/70 bg-card p-3 font-sans text-card-foreground shadow-2xs transition-colors",
+        "flex min-h-11 w-full items-center justify-between border-b border-border/70 bg-transparent px-2 py-3 font-sans text-card-foreground",
         className
       )}
     >

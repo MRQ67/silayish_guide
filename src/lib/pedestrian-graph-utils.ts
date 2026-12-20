@@ -97,6 +97,55 @@ export function diagnosePedestrianGraph(
       }
     }
   }
+  // Show admins when individually linked path groups still cannot route to
+  // one another. This is informational: campuses may intentionally have
+  // separated pedestrian networks, so it does not infer a missing connection.
+  const adjacency = new Map<string, Set<string>>()
+  const validActiveConnections = connections.filter((connection) =>
+    pathsById.get(connection.path_id)?.is_active &&
+    nodesById.has(connection.node_id) &&
+    Number.isInteger(connection.vertex_index) &&
+    connection.vertex_index >= 0 &&
+    connection.vertex_index < (pathsById.get(connection.path_id)?.geometry.coordinates.length ?? 0)
+  )
+  for (const connection of validActiveConnections) {
+    if (!adjacency.has(connection.node_id)) adjacency.set(connection.node_id, new Set())
+  }
+  const connectionsByPath = new Map<string, PedestrianPathConnection[]>()
+  for (const connection of validActiveConnections) {
+    const list = connectionsByPath.get(connection.path_id) ?? []
+    list.push(connection)
+    connectionsByPath.set(connection.path_id, list)
+  }
+  for (const linked of connectionsByPath.values()) {
+    const ordered = [...linked].sort((a, b) => a.vertex_index - b.vertex_index)
+    for (let index = 1; index < ordered.length; index++) {
+      const left = ordered[index - 1].node_id
+      const right = ordered[index].node_id
+      if (left === right) continue
+      adjacency.get(left)?.add(right)
+      adjacency.get(right)?.add(left)
+    }
+  }
+  const remaining = new Set(adjacency.keys())
+  let componentCount = 0
+  while (remaining.size) {
+    componentCount++
+    const pending = [remaining.values().next().value as string]
+    while (pending.length) {
+      const current = pending.pop()!
+      if (!remaining.delete(current)) continue
+      for (const neighbor of adjacency.get(current) ?? []) {
+        if (remaining.has(neighbor)) pending.push(neighbor)
+      }
+    }
+  }
+  if (componentCount > 1) {
+    diagnostics.push({
+      id: "disconnected-components",
+      message: `The active pedestrian network has ${componentCount} disconnected sections; routes cannot cross between them. Verify whether a real walkable connection is missing.`,
+    })
+  }
   const pathsAtNode = new Map<string, PedestrianPath[]>()
   for (const connection of connections) {
     const path = pathsById.get(connection.path_id)
