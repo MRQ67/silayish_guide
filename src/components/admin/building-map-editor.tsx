@@ -19,6 +19,7 @@ import {
   validateOutline,
 } from "@/lib/validations/outline"
 import { Button } from "@/components/ui/button"
+import { GlassInput } from "@/components/liquid-glass/glass-input"
 import { saveLocationEntrancesAction } from "@/app/admin/entrance-actions"
 import dynamic from "next/dynamic"
 import type { EditorMode } from "@/components/admin/building-map-editor-map"
@@ -446,42 +447,42 @@ export function BuildingMapEditor({
             >
               <label className="text-xs font-medium">
                 Name
-                <input
+                <GlassInput
                   aria-label={`Entrance ${index + 1} name`}
                   maxLength={80}
                   value={entrance.name}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setEntrances((current) =>
                       current.map((item) =>
                         item.id === entrance.id
-                          ? { ...item, name: event.target.value }
+                          ? { ...item, name: value }
                           : item
                       )
                     )
                   }
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-2.5 py-2 text-sm"
+                  className="mt-1 w-full"
                 />
               </label>
               <label className="text-xs font-medium">
                 Accessibility notes
-                <input
+                <GlassInput
                   aria-label={`Entrance ${index + 1} accessibility notes`}
                   maxLength={250}
                   value={entrance.accessibility ?? ""}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     setEntrances((current) =>
                       current.map((item) =>
                         item.id === entrance.id
                           ? {
                               ...item,
-                              accessibility: event.target.value || null,
+                              accessibility: value || null,
                             }
                           : item
                       )
                     )
                   }
                   placeholder="Step-free, ramp access…"
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-2.5 py-2 text-sm"
+                  className="mt-1 w-full"
                 />
               </label>
               <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end sm:justify-center">

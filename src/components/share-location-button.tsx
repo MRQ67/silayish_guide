@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Check, Share2 } from "lucide-react"
 import type { Location } from "@/lib/types"
 import { useLanguage } from "@/components/language-provider"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 import { translations } from "@/lib/i18n"
 import type { TranslationDictionary } from "@/lib/i18n"
 
@@ -79,12 +80,15 @@ export function ShareLocationButton({
   }
 
   return (
-    <button
+    <GlassButton
       type="button"
       data-testid="share-location-button"
       onClick={handleShare}
       aria-label={`Share link for ${location.name}`}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      size="sm"
+      material="clear"
+      pull={false}
+      className={`min-h-11 min-w-11 rounded-md px-2 text-xs text-muted-foreground ${className}`}
     >
       {copied ? (
         <>
@@ -99,6 +103,6 @@ export function ShareLocationButton({
           <span>{t.share}</span>
         </>
       )}
-    </button>
+    </GlassButton>
   )
 }

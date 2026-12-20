@@ -7,6 +7,7 @@ import { CodeBadge } from "@/components/code-badge"
 import { useLanguage } from "@/components/language-provider"
 import type { TranslationDictionary } from "@/lib/i18n"
 import { translations } from "@/lib/i18n"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 
 export interface ServicesListProps {
   services: Service[]
@@ -73,8 +74,10 @@ export function ServicesList({
                 {service.name}
               </h3>
               {linkedLocation && (
-                <button
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  pull={false}
                   onClick={() => onSelectLocation(linkedLocation)}
                   title={`View ${linkedLocation.name} on map`}
                   data-testid={`service-on-map-${service.id}`}
@@ -82,7 +85,7 @@ export function ServicesList({
                 >
                   <MapPin className="h-3 w-3" />
                   <span>{t.onMap}</span>
-                </button>
+                </GlassButton>
               )}
             </div>
 

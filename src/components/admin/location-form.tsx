@@ -10,6 +10,9 @@ import type {
   LocationType,
 } from "@/lib/types"
 import { Button } from "@/components/ui/button"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
+import { GlassInput } from "@/components/liquid-glass/glass-input"
+import { GlassSelect } from "@/components/liquid-glass/glass-select"
 import { CoordinatePicker } from "@/components/admin/coordinate-picker"
 import { BuildingMapEditor } from "@/components/admin/building-map-editor"
 import {
@@ -154,16 +157,14 @@ export function LocationForm({
           >
             Location name <span className="text-destructive">*</span>
           </label>
-          <input
+          <GlassInput
             id="name"
             type="text"
             required
             value={formData.name}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, name: e.target.value }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, name: value }))}
             placeholder="e.g. Science Complex"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="mt-1 w-full"
           />
           {fieldErrors.name && (
             <p className="mt-1 text-xs text-destructive">
@@ -180,16 +181,15 @@ export function LocationForm({
           >
             Building code (painted signage)
           </label>
-          <input
+          <GlassInput
             id="code"
             type="text"
             maxLength={20}
             value={formData.code}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, code: e.target.value }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, code: value }))}
             placeholder="e.g. B-002"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none uppercase"
+            className="mt-1 w-full"
+            inputClassName="uppercase"
           />
           <p className="mt-1 text-xs text-muted-foreground">
             1 to 20 uppercase characters, or blank if unassigned.
@@ -203,30 +203,7 @@ export function LocationForm({
 
         {/* Type */}
         <div>
-          <label
-            htmlFor="type"
-            className="block text-sm font-medium text-foreground"
-          >
-            Location type <span className="text-destructive">*</span>
-          </label>
-          <select
-            id="type"
-            required
-            value={formData.type}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                type: e.target.value as LocationType,
-              }))
-            }
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
-          >
-            {LOCATION_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
+          <GlassSelect id="type" required label="Location type *" className="mt-1" value={formData.type} onValueChange={(value) => setFormData((prev) => ({ ...prev, type: (value ?? "building") as LocationType }))} options={LOCATION_TYPES} />
           {fieldErrors.type && (
             <p className="mt-1 text-xs text-destructive">
               {fieldErrors.type[0]}
@@ -236,27 +213,7 @@ export function LocationForm({
 
         {/* Category */}
         <div>
-          <label
-            htmlFor="category_id"
-            className="block text-sm font-medium text-foreground"
-          >
-            Category
-          </label>
-          <select
-            id="category_id"
-            value={formData.category_id}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, category_id: e.target.value }))
-            }
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
-          >
-            <option value="">None</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </select>
+          <GlassSelect id="category_id" label="Category" className="mt-1" value={formData.category_id} onValueChange={(value) => setFormData((prev) => ({ ...prev, category_id: value ?? "" }))} options={[{ value: "", label: "None" }, ...categories.map((cat) => ({ value: cat.id, label: cat.name }))]} />
           {fieldErrors.category_id && (
             <p className="mt-1 text-xs text-destructive">
               {fieldErrors.category_id[0]}
@@ -266,27 +223,7 @@ export function LocationForm({
 
         {/* Parent Building */}
         <div>
-          <label
-            htmlFor="parent_id"
-            className="block text-sm font-medium text-foreground"
-          >
-            Parent building
-          </label>
-          <select
-            id="parent_id"
-            value={formData.parent_id}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, parent_id: e.target.value }))
-            }
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
-          >
-            <option value="">None (Standalone)</option>
-            {eligibleBuildings.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name} {b.code ? `(${b.code})` : ""}
-              </option>
-            ))}
-          </select>
+          <GlassSelect id="parent_id" label="Parent building" className="mt-1" value={formData.parent_id} onValueChange={(value) => setFormData((prev) => ({ ...prev, parent_id: value ?? "" }))} options={[{ value: "", label: "None (Standalone)" }, ...eligibleBuildings.map((building) => ({ value: building.id, label: `${building.name} ${building.code ? `(${building.code})` : ""}` }))]} />
           {fieldErrors.parent_id && (
             <p className="mt-1 text-xs text-destructive">
               {fieldErrors.parent_id[0]}
@@ -302,16 +239,14 @@ export function LocationForm({
           >
             Floor number
           </label>
-          <input
+          <GlassInput
             id="floor"
             type="number"
             step="1"
             value={formData.floor}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, floor: e.target.value }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, floor: value }))}
             placeholder="e.g. 2"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="mt-1 w-full"
           />
           {fieldErrors.floor && (
             <p className="mt-1 text-xs text-destructive">
@@ -328,18 +263,13 @@ export function LocationForm({
           >
             Opening hours
           </label>
-          <input
+          <GlassInput
             id="opening_hours"
             type="text"
             value={formData.opening_hours}
-            onChange={(e) =>
-              setFormData((prev) => ({
-                ...prev,
-                opening_hours: e.target.value,
-              }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, opening_hours: value }))}
             placeholder="e.g. Mon-Fri 8:00 AM - 5:00 PM"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="mt-1 w-full"
           />
           {fieldErrors.opening_hours && (
             <p className="mt-1 text-xs text-destructive">
@@ -356,16 +286,14 @@ export function LocationForm({
           >
             Latitude (-90 to 90)
           </label>
-          <input
+          <GlassInput
             id="lat"
             type="number"
             step="any"
             value={formData.lat}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, lat: e.target.value }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, lat: value }))}
             placeholder="e.g. 9.5934"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="mt-1 w-full"
           />
           {fieldErrors.lat && (
             <p className="mt-1 text-xs text-destructive">
@@ -382,16 +310,14 @@ export function LocationForm({
           >
             Longitude (-180 to 180)
           </label>
-          <input
+          <GlassInput
             id="lng"
             type="number"
             step="any"
             value={formData.lng}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, lng: e.target.value }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, lng: value }))}
             placeholder="e.g. 41.8596"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="mt-1 w-full"
           />
           {fieldErrors.lng && (
             <p className="mt-1 text-xs text-destructive">
@@ -442,15 +368,13 @@ export function LocationForm({
           >
             Photo URL
           </label>
-          <input
+          <GlassInput
             id="photo_url"
             type="text"
             value={formData.photo_url}
-            onChange={(e) =>
-              setFormData((prev) => ({ ...prev, photo_url: e.target.value }))
-            }
+            onValueChange={(value) => setFormData((prev) => ({ ...prev, photo_url: value }))}
             placeholder="https://example.com/images/building.jpg"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground shadow-xs placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 outline-none"
+            className="mt-1 w-full"
           />
           {fieldErrors.photo_url && (
             <p className="mt-1 text-xs text-destructive">
@@ -521,11 +445,15 @@ export function LocationForm({
       </div>
 
       <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
-        <Link href="/admin/locations">
-          <Button type="button" variant="outline">
-            Cancel
-          </Button>
-        </Link>
+        <GlassButton
+          asChild
+          size="sm"
+          material="clear"
+          pull={false}
+          className="min-h-10 rounded-lg border-border bg-card px-3 text-sm text-foreground hover:bg-muted"
+        >
+          <Link href="/admin/locations">Cancel</Link>
+        </GlassButton>
         <Button type="submit" disabled={isPending || entrancesDirty}>
           {isPending
             ? isEditing

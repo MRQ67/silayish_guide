@@ -3,6 +3,15 @@
 import dynamic from "next/dynamic"
 import { useState, useTransition } from "react"
 import { Button } from "@/components/ui/button"
+import { GlassInput } from "@/components/liquid-glass/glass-input"
+import { GlassSelect } from "@/components/liquid-glass/glass-select"
+import { Checkbox } from "@/components/liquid-glass/controls/Checkbox"
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from "@/components/liquid-glass/glass-accordion"
 import type {
   LineString,
   Location,
@@ -290,8 +299,27 @@ export function PedestrianPathManager({
         <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3" aria-label="Connectivity validation">
           <h2 className="text-sm font-semibold">Connectivity checks</h2>
           <p className="mt-1 text-xs text-muted-foreground">Explicit links only. Nearby paths and crossings are not considered connected.</p>
-          <p className="mt-2 text-xs">{graphDiagnostics.length === 0 ? "No missing endpoint or entrance links detected." : `${graphDiagnostics.length} connectivity issue${graphDiagnostics.length === 1 ? "" : "s"} found.`}</p>
+          <p className="mt-2 text-xs">{graphDiagnostics.length === 0 ? "No graph diagnostics detected." : `${graphDiagnostics.length} graph diagnostic${graphDiagnostics.length === 1 ? "" : "s"} found.`}</p>
           {graphDiagnostics.length > 0 && <ul className="mt-2 max-h-36 space-y-1 overflow-auto text-xs text-amber-900 dark:text-amber-200">{graphDiagnostics.map((item) => <li key={item.id}>{item.message}</li>)}</ul>}
+          <GlassAccordion
+            variant="tiles"
+            className="mt-3 border-t border-border/70 pt-3 text-xs"
+            tempo="quick"
+          >
+            <GlassAccordionItem value="how-to-connect" className="px-3">
+              <GlassAccordionTrigger className="min-h-11 py-2 text-xs font-medium text-foreground">
+                How to connect a walking route
+              </GlassAccordionTrigger>
+              <GlassAccordionContent className="text-xs text-muted-foreground">
+                <ol className="list-decimal space-y-2 pl-5">
+                  <li>Set verified building entrances in the location editor.</li>
+                  <li>Draw and save each walkable path segment. Endpoints must sit on the real entrance or junction.</li>
+                  <li>At an entrance, link the path vertex to that entrance. At a shared junction, create a junction on one path and link every connected path vertex to the same junction.</li>
+                  <li>Connect both ends of each active path, then review the connectivity checks above.</li>
+                </ol>
+              </GlassAccordionContent>
+            </GlassAccordionItem>
+          </GlassAccordion>
         </div>
         <div className="flex items-center justify-between gap-3">
           <div>
@@ -331,10 +359,11 @@ export function PedestrianPathManager({
                 </button>
                 <Button
                   type="button"
-                  size="xs"
+                  size="sm"
                   variant="outline"
                   aria-label={`Delete ${path.name}`}
                   onClick={() => setPendingDelete(path)}
+                  className="min-h-11 sm:min-h-8"
                 >
                   Delete
                 </Button>
@@ -385,11 +414,12 @@ export function PedestrianPathManager({
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-sm font-medium sm:col-span-2">
                 Path name
-                <input
+                <GlassInput
+                  clearable={false}
                   maxLength={120}
                   value={draft.name}
-                  onChange={(event) => updateDraft("name", event.target.value)}
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal"
+                  onValueChange={(value) => updateDraft("name", value)}
+                  className="mt-1 w-full font-normal"
                   aria-invalid={Boolean(fieldError("name"))}
                 />
                 {fieldError("name") && (
@@ -397,43 +427,35 @@ export function PedestrianPathManager({
                 )}
               </label>
 
-              <label className="text-sm font-medium">
-                Path type
-                <select
+              <div className="text-sm font-medium">
+                <GlassSelect
+                  label="Path type"
                   value={draft.path_type}
-                  onChange={(event) =>
-                    updateDraft("path_type", event.target.value as PedestrianPathType)
-                  }
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal"
-                >
-                  {Object.entries(PATH_TYPE_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                  ))}
-                </select>
-              </label>
+                  onValueChange={(value) => updateDraft("path_type", value as PedestrianPathType)}
+                  className="mt-1 w-full font-normal"
+                  options={Object.entries(PATH_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
+                />
+              </div>
 
-              <label className="text-sm font-medium">
-                Wheelchair access
-                <select
+              <div className="text-sm font-medium">
+                <GlassSelect
+                  label="Wheelchair access"
                   value={draft.wheelchair_accessible ? "yes" : "no"}
-                  onChange={(event) =>
-                    updateDraft("wheelchair_accessible", event.target.value === "yes")
-                  }
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal"
-                >
-                  <option value="yes">Wheelchair accessible</option>
-                  <option value="no">Not wheelchair accessible</option>
-                </select>
-              </label>
+                  onValueChange={(value) => updateDraft("wheelchair_accessible", value === "yes")}
+                  className="mt-1 w-full font-normal"
+                  options={[{ value: "yes", label: "Wheelchair accessible" }, { value: "no", label: "Not wheelchair accessible" }]}
+                />
+              </div>
 
               <label className="text-sm font-medium">
                 Surface <span className="font-normal text-muted-foreground">(optional)</span>
-                <input
+                <GlassInput
+                  clearable={false}
                   maxLength={100}
                   value={draft.surface ?? ""}
-                  onChange={(event) => updateDraft("surface", event.target.value || null)}
+                  onValueChange={(value) => updateDraft("surface", value || null)}
                   placeholder="Concrete, gravel, paving…"
-                  className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-normal"
+                  className="mt-1 w-full font-normal"
                   aria-invalid={Boolean(fieldError("surface"))}
                 />
                 {fieldError("surface") && (
@@ -441,15 +463,14 @@ export function PedestrianPathManager({
                 )}
               </label>
 
-              <label className="flex items-center gap-2 self-end pb-2 text-sm">
-                <input
-                  type="checkbox"
+              <div className="flex items-center self-end pb-2">
+                <Checkbox
                   checked={draft.is_active}
-                  onChange={(event) => updateDraft("is_active", event.target.checked)}
-                  className="size-4 accent-primary"
+                  onChange={(checked) => updateDraft("is_active", checked)}
+                  label="Active on public map"
+                  color="#176b55"
                 />
-                Active on public map
-              </label>
+              </div>
 
               <label className="text-sm font-medium sm:col-span-2">
                 Notes <span className="font-normal text-muted-foreground">(optional)</span>
@@ -564,17 +585,15 @@ export function PedestrianPathManager({
                   const connection = draft.id ? connections.find((item) => item.path_id === draft.id && item.vertex_index === index) : undefined
                   const linkedNode = connection ? graphNodes.find((node) => node.id === connection.node_id) : undefined
                   return (
-                  <div key={index} className="flex items-center justify-between gap-3 text-xs">
-                    <span className="min-w-0">Point {index + 1}: {lat.toFixed(6)}, {lng.toFixed(6)}{linkedNode ? ` · linked ${linkedNode.kind}` : " · unlinked"}</span>
-                    <div className="flex shrink-0 gap-1">
-                      {draft.id && linkedNode ? <Button type="button" size="xs" variant="outline" onClick={() => void unlinkVertex(index)}>Unlink</Button> : draft.id ? <>
-                        <Button type="button" size="xs" variant="outline" onClick={() => void linkVertex(index, { kind: "junction" })}>New junction</Button>
-                        {graphNodes.filter((node) => node.kind === "junction").length > 0 && <select aria-label={`Link point ${index + 1} to junction`} className="max-w-32 rounded border bg-background px-1" defaultValue="" onChange={(event) => { if (event.target.value) void linkVertex(index, { kind: "junction", nodeId: event.target.value }) }}><option value="">Junction…</option>{graphNodes.filter((node) => node.kind === "junction").map((node) => <option key={node.id} value={node.id}>{node.name ?? `Junction ${node.id.slice(0, 6)}`}</option>)}</select>}
-                        <select aria-label={`Link point ${index + 1} to entrance`} className="max-w-32 rounded border bg-background px-1" defaultValue="" onChange={(event) => { if (event.target.value) void linkVertex(index, { kind: "entrance", entranceId: event.target.value }) }}>
-                          <option value="">Entrance…</option>{entrances.map((entrance) => <option key={entrance.id} value={entrance.id}>{entrance.name}</option>)}
-                        </select>
+                  <div key={index} className="flex flex-col gap-2 border-b border-border/60 py-2 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                    <span className="min-w-0 break-words">Point {index + 1}: {lat.toFixed(6)}, {lng.toFixed(6)}{linkedNode ? ` · linked ${linkedNode.kind}` : " · unlinked"}</span>
+                    <div className="flex flex-wrap gap-1 sm:shrink-0 sm:justify-end">
+                      {draft.id && linkedNode ? <Button type="button" size="sm" className="min-h-11 sm:min-h-8" variant="outline" onClick={() => void unlinkVertex(index)}>Unlink</Button> : draft.id ? <>
+                        <Button type="button" size="sm" className="min-h-11 sm:min-h-8" variant="outline" onClick={() => void linkVertex(index, { kind: "junction" })}>New junction</Button>
+                        {graphNodes.filter((node) => node.kind === "junction").length > 0 && <GlassSelect label={`Link point ${index + 1} to junction`} className="min-h-11 w-full max-w-48 sm:max-w-32" defaultValue="" onValueChange={(value) => { if (value) void linkVertex(index, { kind: "junction", nodeId: value }) }} options={[{ value: "", label: "Link to junction…" }, ...graphNodes.filter((node) => node.kind === "junction").map((node) => ({ value: node.id, label: node.name ?? `Junction ${node.id.slice(0, 6)}` }))]} />}
+                        <GlassSelect label={`Link point ${index + 1} to entrance`} className="min-h-11 w-full max-w-48 sm:max-w-32" defaultValue="" onValueChange={(value) => { if (value) void linkVertex(index, { kind: "entrance", entranceId: value }) }} options={[{ value: "", label: "Link to entrance…" }, ...entrances.map((entrance) => ({ value: entrance.id, label: entrance.name }))]} />
                       </> : null}
-                      <Button type="button" size="xs" variant="ghost" onClick={() => removePoint(index)}>Remove</Button>
+                      <Button type="button" size="sm" className="min-h-11 sm:min-h-8" variant="ghost" onClick={() => removePoint(index)}>Remove point</Button>
                     </div>
                   </div>
                   )

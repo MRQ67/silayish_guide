@@ -179,6 +179,22 @@ describe("LocationDetailPanel", () => {
     expect(handleDirections).toHaveBeenCalledTimes(1)
   })
 
+  it("labels internal routing as a status check", () => {
+    render(
+      <LocationDetailPanel
+        location={parentLocation}
+        allLocations={allLocations}
+        onBack={vi.fn()}
+        onSelectLocation={vi.fn()}
+        onStartDirections={vi.fn()}
+      />
+    )
+
+    expect(screen.getByTestId("start-directions-button").textContent).toContain(
+      "Check route status"
+    )
+  })
+
   it("triggers onToggleBookmark when bookmark button is clicked and has aria-pressed", () => {
     const handleBookmark = vi.fn()
     render(

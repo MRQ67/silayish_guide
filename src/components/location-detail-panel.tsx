@@ -25,6 +25,7 @@ import {
 import type { Locale, TranslationDictionary } from "@/lib/i18n"
 import { translations } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 
 export interface LocationDetailPanelProps {
   location: Location
@@ -109,16 +110,19 @@ export function LocationDetailPanel({
       )}
     >
       {/* Back button */}
-      <button
+      <GlassButton
         ref={backButtonRef}
         type="button"
         onClick={onBack}
         data-testid="detail-back-button"
-        className="mb-3 inline-flex min-h-11 items-center gap-1.5 self-start rounded-md px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        size="sm"
+        material="clear"
+        pull={false}
+        className="mb-3 min-h-11 self-start rounded-md px-3 text-xs text-muted-foreground"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{t.backToAll}</span>
-      </button>
+      </GlassButton>
 
       {/* Main details card */}
       <div className="flex flex-col gap-3">
@@ -168,13 +172,16 @@ export function LocationDetailPanel({
           <div className="flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/30 p-2 text-xs">
             <Layers className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
             <span className="text-muted-foreground">{t.locatedInside}:</span>
-            <button
+            <GlassButton
               type="button"
               onClick={() => onSelectLocation(parentLocation)}
-              className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+              size="sm"
+              material="clear"
+              pull={false}
+              className="min-h-11 rounded px-1 font-semibold text-primary hover:underline"
             >
               {parentLocation.name}
-            </button>
+            </GlassButton>
           </div>
         )}
 
@@ -204,27 +211,25 @@ export function LocationDetailPanel({
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-card/60 p-3 shadow-xs">
           <div className="flex items-center gap-2">
             {onStartDirections && (
-              <button
+              <GlassButton
                 type="button"
                 onClick={onStartDirections}
                 aria-pressed={isRoutingActive}
                 data-testid="start-directions-button"
-                className={cn(
-                  "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isRoutingActive
-                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                    : "bg-foreground text-background hover:bg-foreground/90"
-                )}
+              size="sm"
+              material="tinted"
+              pull={false}
+              className={cn("min-h-11 flex-1 rounded-full px-4 text-xs", isRoutingActive ? "border-primary bg-primary text-primary-foreground" : "border-foreground bg-foreground text-background")}
               >
                 <CornerUpRight className="h-4 w-4" />
                 <span>
                   {isRoutingActive ? t.stopDirections : t.getDirections}
                 </span>
-              </button>
+              </GlassButton>
             )}
 
             {onToggleBookmark && (
-              <button
+              <GlassButton
                 type="button"
                 onClick={() => onToggleBookmark(location.id)}
                 aria-pressed={isBookmarked}
@@ -233,17 +238,15 @@ export function LocationDetailPanel({
                   isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace
                 }
                 title={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
-                className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                  isBookmarked
-                    ? "border-amber-400 bg-amber-500/10 text-amber-500"
-                    : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
+                size="md"
+                material={isBookmarked ? "tinted" : "clear"}
+                pull={false}
+                className={cn("h-11 w-11 rounded-xl px-0", isBookmarked ? "border-amber-400 bg-amber-500/10 text-amber-500" : "border-border bg-card text-muted-foreground")}
               >
                 <Bookmark
                   className={cn("h-4 w-4", isBookmarked && "fill-current")}
                 />
-              </button>
+              </GlassButton>
             )}
 
             <ShareLocationButton location={location} />
@@ -255,17 +258,19 @@ export function LocationDetailPanel({
               locationName={location.name}
             />
             {googleMapsDirectionsUrl && (
+              <GlassButton asChild size="sm" material="clear" pull={false} className="min-h-11 rounded-md px-2 text-[11px] text-muted-foreground">
               <a
                 href={googleMapsDirectionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${t.openInGoogleMaps}: ${location.name}`}
-                className="inline-flex min-h-11 items-center gap-1 px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex items-center gap-1"
               >
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 <span>{t.openInGoogleMaps}</span>
                 <span className="sr-only">(opens in new tab)</span>
               </a>
+              </GlassButton>
             )}
           </div>
         </div>

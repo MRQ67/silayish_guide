@@ -11,12 +11,12 @@ describe("resolveCategoryStyle", () => {
   it("preserves legacy colors for categories without a stored value", () => {
     expect(
       resolveCategoryStyle({ id: "x", name: "Academics", color: null }).color
-    ).toBe("#2563eb")
+    ).toBe("var(--outline-academics)")
   })
   it("uses a safe neutral fallback for unknown categories", () => {
     expect(
       resolveCategoryStyle({ id: "x", name: "Unmapped", color: null }).color
-    ).toBe("#64748b")
+    ).toBe("var(--outline-default)")
   })
   it("derives polygon and badge colors from the same base color", () => {
     const style = resolveCategoryStyle({
@@ -25,6 +25,8 @@ describe("resolveCategoryStyle", () => {
       color: "#ABCDEF",
     })
     expect(style.fill).toBe(style.color)
-    expect(style.badgeBackground).toBe("#f5f9fd")
+    expect(style.badgeBackground).toBe(
+      "color-mix(in srgb, #abcdef 12%, var(--card))"
+    )
   })
 })

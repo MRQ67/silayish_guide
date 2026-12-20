@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { logoutAction } from "@/app/admin/actions"
 import { Button } from "@/components/ui/button"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 import { createClient } from "@/lib/supabase/server"
 import { cn } from "@/lib/utils"
 
@@ -31,61 +32,89 @@ export async function AdminHeader({
 
   return (
     <header className="border-b border-border bg-card">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-6">
-          <Link
-            href="/admin/locations"
-            className="text-lg font-bold tracking-tight text-foreground hover:opacity-80"
-          >
-            Campus Guide Admin
-          </Link>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
+        <Link
+          href="/admin/locations"
+          className="mr-auto text-lg font-bold tracking-tight text-foreground hover:opacity-80"
+        >
+          Campus Guide Admin
+        </Link>
 
-          <nav
-            className="flex items-center gap-1.5 text-xs font-medium"
-            aria-label="Admin Navigation"
-          >
-            <Link
-              href="/admin/locations"
+        <div className="flex items-center gap-2 sm:gap-3">
+          {userEmail && (
+            <span className="hidden text-xs text-muted-foreground sm:inline">
+              {userEmail}
+            </span>
+          )}
+          <GlassButton asChild size="sm" material="clear" pull={false} className="min-h-11 rounded-md px-2 text-xs text-muted-foreground">
+            <Link href="/" target="_blank">View Map ↗</Link>
+          </GlassButton>
+          <form action={logoutAction}>
+            <Button variant="outline" size="sm" type="submit" className="min-h-11">
+              Sign out
+            </Button>
+          </form>
+        </div>
+
+        <nav
+          className="order-last flex w-full items-center gap-1.5 overflow-x-auto text-xs font-medium md:order-none md:w-auto md:flex-1 md:justify-center md:overflow-visible"
+          aria-label="Admin navigation"
+        >
+            <GlassButton
+              asChild
+              size="sm"
+              material={activeSection === "locations" ? "tinted" : "clear"}
+              pull={false}
               className={cn(
-                "rounded-md px-2.5 py-1 transition-colors",
+                "min-h-11 shrink-0 rounded-md px-2.5 text-xs",
                 activeSection === "locations"
-                  ? "bg-muted font-semibold text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "border-primary bg-primary/10 font-semibold text-foreground"
+                  : "text-muted-foreground"
               )}
             >
-              Locations
-            </Link>
-            <Link
-              href="/admin/categories"
+              <Link href="/admin/locations">Locations</Link>
+            </GlassButton>
+            <GlassButton
+              asChild
+              size="sm"
+              material={activeSection === "categories" ? "tinted" : "clear"}
+              pull={false}
               className={cn(
-                "rounded-md px-2.5 py-1 transition-colors",
+                "min-h-11 shrink-0 rounded-md px-2.5 text-xs",
                 activeSection === "categories"
-                  ? "bg-muted font-semibold text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "border-primary bg-primary/10 font-semibold text-foreground"
+                  : "text-muted-foreground"
               )}
             >
-              Categories
-            </Link>
-            <Link
-              href="/admin/paths"
+              <Link href="/admin/categories">Categories</Link>
+            </GlassButton>
+            <GlassButton
+              asChild
+              size="sm"
+              material={activeSection === "paths" ? "tinted" : "clear"}
+              pull={false}
               className={cn(
-                "rounded-md px-2.5 py-1 transition-colors",
+                "min-h-11 shrink-0 rounded-md px-2.5 text-xs",
                 activeSection === "paths"
-                  ? "bg-muted font-semibold text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "border-primary bg-primary/10 font-semibold text-foreground"
+                  : "text-muted-foreground"
               )}
             >
-              Paths
-            </Link>
-            <Link
-              href="/admin/reports"
+              <Link href="/admin/paths">Paths</Link>
+            </GlassButton>
+            <GlassButton
+              asChild
+              size="sm"
+              material={activeSection === "reports" ? "tinted" : "clear"}
+              pull={false}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors",
+                "min-h-11 shrink-0 gap-1.5 rounded-md px-2.5 text-xs",
                 activeSection === "reports"
-                  ? "bg-muted font-semibold text-foreground"
-                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  ? "border-primary bg-primary/10 font-semibold text-foreground"
+                  : "text-muted-foreground"
               )}
             >
+              <Link href="/admin/reports">
               <span>Reports</span>
               {typeof count === "number" && (
                 <span
@@ -95,29 +124,9 @@ export async function AdminHeader({
                   {count}
                 </span>
               )}
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {userEmail && (
-            <span className="hidden text-xs text-muted-foreground sm:inline">
-              {userEmail}
-            </span>
-          )}
-          <Link
-            href="/"
-            target="_blank"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            View Map ↗
-          </Link>
-          <form action={logoutAction}>
-            <Button variant="outline" size="sm" type="submit">
-              Sign out
-            </Button>
-          </form>
-        </div>
+              </Link>
+            </GlassButton>
+        </nav>
       </div>
     </header>
   )

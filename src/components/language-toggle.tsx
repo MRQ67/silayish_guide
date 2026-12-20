@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { Globe } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 
 const emptySubscribe = () => () => {}
 
@@ -12,20 +13,23 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <button
+      <GlassButton
         type="button"
         aria-label="Toggle language"
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-semibold text-muted-foreground ${className}`}
+        size="sm"
+        material="clear"
+        pull={false}
+        className={`min-h-11 rounded-md border-border px-2.5 text-xs text-muted-foreground ${className}`}
         disabled
       >
         <Globe className="h-3.5 w-3.5" aria-hidden="true" />
         <span>EN</span>
-      </button>
+      </GlassButton>
     )
   }
 
   return (
-    <button
+    <GlassButton
       type="button"
       onClick={toggleLocale}
       aria-label={
@@ -33,12 +37,15 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       }
       title={locale === "en" ? "አማርኛ (Amharic)" : "English"}
       data-testid="language-toggle"
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      size="sm"
+      material="clear"
+      pull={false}
+      className={`min-h-11 rounded-md border-border px-2.5 text-xs text-muted-foreground ${className}`}
     >
       <Globe className="h-3.5 w-3.5" aria-hidden="true" />
       <span lang={locale === "en" ? "am" : "en"}>
         {locale === "en" ? "አማ" : "EN"}
       </span>
-    </button>
+    </GlassButton>
   )
 }

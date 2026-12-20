@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import type { Category } from "@/lib/types"
 import { Button } from "@/components/ui/button"
+import { GlassInput } from "@/components/liquid-glass/glass-input"
 import { DEFAULT_CATEGORY_COLOR } from "@/lib/category-style"
 import {
   deleteCategoryAction,
@@ -139,22 +140,22 @@ export function CategoryManager({
         )}
         <label className="block text-sm">
           Name
-          <input
+          <GlassInput
             required
             maxLength={60}
             value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2"
+            onValueChange={setName}
+            className="mt-1 w-full"
           />
         </label>
         <label className="block text-sm">
           Icon name
-          <input
+          <GlassInput
             maxLength={40}
             value={icon}
-            onChange={(event) => setIcon(event.target.value)}
+            onValueChange={setIcon}
             placeholder="graduation-cap"
-            className="mt-1 block w-full rounded-md border border-input bg-background px-3 py-2"
+            className="mt-1 w-full"
           />
           <span className="mt-1 block text-xs text-muted-foreground">
             Supported icons include graduation-cap, building-2, users, and
@@ -163,11 +164,12 @@ export function CategoryManager({
         </label>
         <label className="block text-sm">
           Color
-          <input
+          <GlassInput
             type="color"
+            clearable={false}
             value={color}
-            onChange={(event) => setColor(event.target.value.toUpperCase())}
-            className="mt-1 block h-10 w-full rounded-md border border-input bg-background p-1"
+            onValueChange={(value) => setColor(value.toUpperCase())}
+            className="mt-1 w-full"
           />
         </label>
         <div className="flex gap-2">

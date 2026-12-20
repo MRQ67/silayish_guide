@@ -7,33 +7,33 @@ import {
 } from "./category-pin-utils"
 
 describe("category-pin-utils", () => {
-  it("resolves blue graduation cap for Academics", () => {
+  it("resolves campus green graduation cap for Academics", () => {
     const config = getCategoryPinConfig("Academics")
-    expect(config.color).toBe("#2563eb")
+    expect(config.color).toBe("var(--outline-academics)")
     expect(config.iconSvg).toContain("svg")
   })
 
-  it("resolves emerald landmark for Administration", () => {
+  it("resolves muted green landmark for Administration", () => {
     const config = getCategoryPinConfig("Administration")
-    expect(config.color).toBe("#059669")
+    expect(config.color).toBe("var(--outline-administration)")
   })
 
-  it("resolves rose heart-pulse for Healthcare", () => {
+  it("resolves amber heart-pulse for Healthcare", () => {
     const config = getCategoryPinConfig("Healthcare & Facilities")
-    expect(config.color).toBe("#f43f5e")
+    expect(config.color).toBe("var(--outline-health)")
   })
 
-  it("resolves purple for Dormitory / Student Life", () => {
+  it("resolves muted green for Dormitory / Student Life", () => {
     const config = getCategoryPinConfig("Student Life")
-    expect(config.color).toBe("#9333ea")
+    expect(config.color).toBe("var(--outline-student-life)")
   })
 
-  it("falls back to default slate pin for unknown/null category", () => {
+  it("falls back to the campus accent for unknown/null category", () => {
     const configNull = getCategoryPinConfig(null)
-    expect(configNull.color).toBe("#64748b")
+    expect(configNull.color).toBe("var(--outline-default)")
 
     const configUnknown = getCategoryPinConfig("Random Custom")
-    expect(configUnknown.color).toBe("#64748b")
+    expect(configUnknown.color).toBe("var(--outline-default)")
   })
 
   it("creates Leaflet divIcon with expected dimensions and HTML", () => {
@@ -53,16 +53,16 @@ describe("category-pin-utils", () => {
 
   it("provides tailored squircle badge color classes for categories", () => {
     const acad = getCategoryBadgeClasses("Academics")
-    expect(acad.bg).toContain("blue")
-    expect(acad.text).toContain("blue")
+    expect(acad.bg).toBe("bg-secondary")
+    expect(acad.text).toBe("text-secondary-foreground")
 
     const admin = getCategoryBadgeClasses("Administration")
-    expect(admin.bg).toContain("emerald")
+    expect(admin.bg).toBe("bg-secondary")
 
     const health = getCategoryBadgeClasses("Health Center")
-    expect(health.bg).toContain("rose")
+    expect(health.bg).toBe("bg-secondary")
 
     const fallback = getCategoryBadgeClasses(null)
-    expect(fallback.bg).toContain("slate")
+    expect(fallback.bg).toBe("bg-secondary")
   })
 })

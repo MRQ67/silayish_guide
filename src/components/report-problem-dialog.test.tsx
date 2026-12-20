@@ -66,7 +66,8 @@ describe("ReportProblemDialog", () => {
 
     expect(screen.getByRole("dialog")).toBeDefined()
 
-    fireEvent.keyDown(window, { key: "Escape" })
+    // Real keyboard events originate at the focused dialog control and bubble through the dialog.
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" })
 
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull()

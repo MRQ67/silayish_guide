@@ -69,6 +69,8 @@ async function LocationLoader() {
   let entrances: LocationEntrance[] = []
   let routingDataError: string | null = null
   let errorMessage: string | null = null
+  const walkingDirectionsEnabled =
+    process.env.DDU_WALKING_DIRECTIONS_ENABLED === "true"
 
   try {
     const supabase = await createClient()
@@ -144,11 +146,15 @@ async function LocationLoader() {
     const graphError = pathsRes.error || nodesRes.error || connectionsRes.error || entrancesRes.error
     if (graphError) {
       console.error("[pedestrian routing] graph data unavailable:", graphError)
-      routingDataError = "Pedestrian routing requires pedestrian_paths, location_entrances, pedestrian_graph_nodes, and pedestrian_path_connections. Apply migrations 20261108000000, 20261110000000, and 20261111000000, then verify public read policies."
+      routingDataError = "Campus walking routes are not available right now. You can still use the external map link in a location's details."
     } else {
       pedestrianNodes = nodesRes.data as PedestrianGraphNode[]
       pedestrianConnections = connectionsRes.data as PedestrianPathConnection[]
       entrances = entrancesRes.data as LocationEntrance[]
+      if (pedestrianConnections.length === 0) {
+        routingDataError =
+          "Campus walking routes are not available yet because verified path connections have not been entered. Use the external map link in a location's details instead."
+      }
     }
   } catch (err) {
     unstable_rethrow(err)
@@ -194,6 +200,7 @@ async function LocationLoader() {
         initialPedestrianConnections={pedestrianConnections}
         initialEntrances={entrances}
         routingDataError={routingDataError}
+        walkingDirectionsEnabled={walkingDirectionsEnabled}
       />
     </main>
   )

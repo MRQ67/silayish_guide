@@ -15,6 +15,7 @@ import {
 import type { Locale, TranslationDictionary } from "@/lib/i18n"
 import { getCategoryBadgeClasses } from "@/lib/category-badge-utils"
 import { cn } from "@/lib/utils"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 
 export interface FeaturedLocationCardProps {
   location: Location
@@ -66,14 +67,17 @@ export function FeaturedLocationCard({
     >
       {/* Top close button if onClose provided */}
       {onClose && (
-        <button
+        <GlassButton
           type="button"
           onClick={onClose}
           aria-label={t.backToAll}
-          className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          size="md"
+          material="clear"
+          pull={false}
+          className="absolute top-2 right-2 h-11 w-11 rounded-full px-0 text-muted-foreground"
         >
           <X className="h-4 w-4" />
-        </button>
+        </GlassButton>
       )}
 
       {/* Row 1: Squircle Icon + Name/Code/Desc/Hours */}
@@ -141,42 +145,38 @@ export function FeaturedLocationCard({
       {/* Row 2: Action Buttons (Mockup: Primary Directions pill + Bookmark square + Share square) */}
       <div className="flex items-center gap-2 pt-1">
         {onStartDirections && (
-          <button
+          <GlassButton
             type="button"
             onClick={onStartDirections}
             data-testid="featured-directions-button"
             aria-pressed={isRoutingActive}
-            className={cn(
-              "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full py-2.5 px-4 text-xs font-semibold shadow-xs transition-all active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              isRoutingActive
-                ? "bg-primary text-primary-foreground hover:bg-primary/90"
-                : "bg-primary text-primary-foreground hover:bg-primary/90"
-            )}
+            size="sm"
+            material="tinted"
+            pull={false}
+            className="min-h-11 flex-1 rounded-full border-primary bg-primary px-4 text-xs text-primary-foreground"
           >
             <CornerUpRight className="h-4 w-4" />
             <span>{isRoutingActive ? t.stopDirections : t.getDirections}</span>
-          </button>
+          </GlassButton>
         )}
 
         {onToggleBookmark && (
-          <button
+          <GlassButton
             type="button"
             onClick={() => onToggleBookmark(location.id)}
             data-testid="featured-bookmark-button"
             aria-pressed={isBookmarked}
             aria-label={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
             title={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
-            className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors hover:bg-muted active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              isBookmarked
-                ? "border-amber-400 bg-amber-500/10 text-amber-500"
-                : "border-border/80 bg-card text-muted-foreground hover:text-foreground"
-            )}
+            size="md"
+            material={isBookmarked ? "tinted" : "clear"}
+            pull={false}
+            className={cn("h-11 w-11 rounded-xl px-0", isBookmarked ? "border-amber-400 bg-amber-500/10 text-amber-500" : "border-border/80 bg-card text-muted-foreground")}
           >
             <Bookmark
               className={cn("h-4 w-4", isBookmarked && "fill-amber-500")}
             />
-          </button>
+          </GlassButton>
         )}
 
         <ShareLocationButton
@@ -185,16 +185,19 @@ export function FeaturedLocationCard({
         />
 
         {onViewDetails && (
-          <button
+          <GlassButton
             type="button"
             onClick={onViewDetails}
             data-testid="featured-view-details-button"
             aria-label={t.viewFullDetails}
             title={t.viewFullDetails}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border/80 bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            size="md"
+            material="clear"
+            pull={false}
+            className="h-11 w-11 rounded-xl border-border/80 bg-card px-0 text-muted-foreground"
           >
             <Info className="h-4 w-4" />
-          </button>
+          </GlassButton>
         )}
       </div>
     </div>

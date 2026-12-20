@@ -24,6 +24,27 @@ describe("pedestrian graph diagnostics", () => {
     expect(result.map((item) => item.id)).toEqual(["endpoint:path-a:1"])
   })
 
+  it("warns when explicit active links form disconnected network sections", () => {
+    const secondPath: PedestrianPath = {
+      ...path, id: "path-b", name: "South walk",
+      geometry: { type: "LineString", coordinates: [[120.01, 10], [120.011, 10]] },
+    }
+    const nodes: PedestrianGraphNode[] = [
+      node,
+      { ...node, id: "node-b", kind: "junction", entrance_id: null, lng: 120.001 },
+      { ...node, id: "node-c", kind: "junction", entrance_id: null, lng: 120.01 },
+      { ...node, id: "node-d", kind: "junction", entrance_id: null, lng: 120.011 },
+    ]
+    const connections = [
+      { path_id: path.id, vertex_index: 0, node_id: "node-a", created_at: "" },
+      { path_id: path.id, vertex_index: 1, node_id: "node-b", created_at: "" },
+      { path_id: secondPath.id, vertex_index: 0, node_id: "node-c", created_at: "" },
+      { path_id: secondPath.id, vertex_index: 1, node_id: "node-d", created_at: "" },
+    ]
+    const result = diagnosePedestrianGraph([path, secondPath], [], nodes, connections)
+    expect(result.some((item) => item.id === "disconnected-components" && item.message.includes("2 disconnected sections"))).toBe(true)
+  })
+
   it("detects inconsistent link positions and calculates distance", () => {
     const displaced = { ...node, lat: 10.001 }
     const result = diagnosePedestrianGraph([path], [], [displaced], [

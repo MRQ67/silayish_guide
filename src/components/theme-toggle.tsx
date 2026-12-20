@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { Moon, Sun } from "lucide-react"
 import { useTheme } from "@/components/theme-provider"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
 
 const emptySubscribe = () => () => {}
 
@@ -12,33 +13,39 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <button
+      <GlassButton
         type="button"
         aria-label="Toggle theme"
-        className={`inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+        size="md"
+        material="clear"
+        pull={false}
+        className={`h-11 w-11 rounded-md border-border px-0 text-muted-foreground ${className}`}
         disabled
       >
         <span className="h-4 w-4" />
-      </button>
+      </GlassButton>
     )
   }
 
   const isDark = resolvedTheme === "dark"
 
   return (
-    <button
+    <GlassButton
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
       title={isDark ? "Light mode" : "Dark mode"}
       data-testid="theme-toggle"
-      className={`inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+      size="md"
+      material="clear"
+      pull={false}
+      className={`h-11 w-11 rounded-md border-border px-0 text-muted-foreground ${className}`}
     >
       {isDark ? (
         <Sun className="h-4 w-4 transition-transform hover:rotate-45" />
       ) : (
         <Moon className="h-4 w-4 transition-transform hover:-rotate-12" />
       )}
-    </button>
+    </GlassButton>
   )
 }
