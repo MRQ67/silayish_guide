@@ -54,7 +54,7 @@ export function GlassSelect({ label, options, id, required, value, defaultValue,
         <SelectTrigger
           id={id}
           data-glass-host=""
-          className="flex h-12 w-full cursor-pointer items-center justify-between rounded-full border border-black/10 bg-white/60 pr-4 pl-5 text-[15px] font-medium text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+          className="campus-glass-surface flex h-11 w-full cursor-pointer items-center justify-between rounded-full border pr-4 pl-4 text-sm font-medium text-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <GlassPopupAnchor popup={popup} />
           <SelectValue />

@@ -560,7 +560,11 @@ export function GlassLayer({
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
+    // Use deterministic CSS frosted glass instead of WebGL2 DOM-snapshot refraction
+    // to prevent warped borders, green/dark reflection patches, and nested glass
+    // artifacts on mobile Safari and WebKit.
+    const useWebglRefraction = false
+    const engine = disabled || !useWebglRefraction ? null : getGlassEngine()
     if (!canvas || !host || !ctx || !engine) return
 
     const clear = material === 'clear'
