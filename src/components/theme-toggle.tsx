@@ -42,9 +42,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       className={`h-11 w-11 rounded-md border-border px-0 text-muted-foreground ${className}`}
     >
       {isDark ? (
-        <Sun className="h-4 w-4 transition-transform hover:rotate-45" />
+        <Sun className="h-4 w-4 text-amber transition-transform hover:rotate-45" />
       ) : (
-        <Moon className="h-4 w-4 transition-transform hover:-rotate-12" />
+        <Moon className="h-4 w-4 text-primary transition-transform hover:-rotate-12" />
       )}
     </GlassButton>
   )

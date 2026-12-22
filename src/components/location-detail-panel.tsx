@@ -118,7 +118,7 @@ export function LocationDetailPanel({
         size="sm"
         material="clear"
         pull={false}
-        className="mb-3 min-h-11 self-start rounded-md px-3 text-xs text-muted-foreground"
+        className="mb-3 min-h-11 self-start rounded-md px-3 text-xs text-primary"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{t.backToAll}</span>
@@ -133,20 +133,20 @@ export function LocationDetailPanel({
               {location.name}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium uppercase text-muted-foreground">
+              <span className="rounded bg-secondary px-2 py-0.5 text-[11px] font-semibold uppercase text-secondary-foreground">
                 {location.type}
               </span>
               {location.category && (
                 <span className="flex items-center gap-1 text-xs text-muted-foreground">
                   <CategoryIcon
                     iconName={location.category.icon}
-                    className="h-3.5 w-3.5"
+                    className="h-3.5 w-3.5 text-primary"
                   />
                   <span>{categoryName}</span>
                 </span>
               )}
               {location.floor != null && (
-                <span className="rounded bg-muted/60 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                <span className="rounded bg-amber-muted px-2 py-0.5 text-[11px] font-semibold text-amber-foreground">
                   {t.floorPrefix} {location.floor}
                 </span>
               )}
@@ -194,8 +194,10 @@ export function LocationDetailPanel({
 
         {/* Operating Hours */}
         {location.opening_hours && (
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-2.5 text-xs shadow-2xs">
-            <Clock className="h-4 w-4 text-primary shrink-0" />
+          <div className="flex items-center gap-2.5 rounded-xl border border-amber/30 bg-card p-2.5 text-xs shadow-2xs">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-muted text-amber-foreground">
+              <Clock className="h-4 w-4" />
+            </span>
             <div>
               <span className="font-semibold text-foreground">
                 {t.operatingHours}:{" "}

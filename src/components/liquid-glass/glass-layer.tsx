@@ -512,7 +512,7 @@ const CAMPUS_GLASS_DEFAULTS = {
   fresnel: 0.78,
   inner: 0.55,
   reflection: 0.65,
-  caustic: 0.22,
+  caustic: 0.28,
   mirror: 0.16,
   dispersion: 0.03,
   saturation: 1.12,

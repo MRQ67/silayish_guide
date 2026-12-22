@@ -26,7 +26,7 @@ describe("resolveCategoryStyle", () => {
     })
     expect(style.fill).toBe(style.color)
     expect(style.badgeBackground).toBe(
-      "color-mix(in srgb, #abcdef 12%, var(--card))"
+      "color-mix(in srgb, #abcdef 20%, var(--card))"
     )
   })
 })

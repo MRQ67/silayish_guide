@@ -63,9 +63,9 @@ export function resolveCategoryStyle(
     stroke: shade(color, 0.25),
     fill: color,
     selectedStroke: shade(color, 0.4),
-    badgeBackground: tint(color, 0.12),
-    badgeText: "var(--foreground)",
-    badgeBorder: `color-mix(in srgb, ${color} 55%, transparent)`,
+    badgeBackground: tint(color, 0.2),
+    badgeText: `color-mix(in srgb, ${color} 78%, var(--foreground))`,
+    badgeBorder: `color-mix(in srgb, ${color} 42%, transparent)`,
   }
 }
 

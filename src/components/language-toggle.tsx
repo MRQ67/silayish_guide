@@ -22,7 +22,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
         className={`min-h-11 rounded-md border-border px-2.5 text-xs text-muted-foreground ${className}`}
         disabled
       >
-        <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+        <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         <span>EN</span>
       </GlassButton>
     )
@@ -42,7 +42,7 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       pull={false}
       className={`min-h-11 rounded-md border-border px-2.5 text-xs text-muted-foreground ${className}`}
     >
-      <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+      <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
       <span lang={locale === "en" ? "am" : "en"}>
         {locale === "en" ? "አማ" : "EN"}
       </span>

@@ -50,7 +50,10 @@ export function createCategoryPinIcon(
   if (cached) return cached
   const size = isSelected ? 36 : 30
   const height = isSelected ? 44 : 38
-  const html = `<div class="relative flex flex-col items-center cursor-pointer"><div style="background-color:${config.color};width:${size}px;height:${size}px" class="flex items-center justify-center rounded-full border-2 border-white text-white shadow-md">${config.iconSvg}</div><div style="border-top-color:${config.color}" class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] -mt-[1px]"></div></div>`
+  const ring = isSelected
+    ? "box-shadow:0 0 0 3px var(--amber), 0 4px 12px rgb(0 0 0 / 28%);"
+    : ""
+  const html = `<div class="relative flex flex-col items-center cursor-pointer"><div style="background-color:${config.color};width:${size}px;height:${size}px;${ring}" class="flex items-center justify-center rounded-full border-2 border-white text-white shadow-md">${config.iconSvg}</div><div style="border-top-color:${config.color}" class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[6px] -mt-[1px]"></div></div>`
   const icon = L.divIcon({
     className: "category-marker-pin !bg-transparent !border-0",
     html,

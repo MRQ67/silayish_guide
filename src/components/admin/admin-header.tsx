@@ -35,9 +35,16 @@ export async function AdminHeader({
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <Link
           href="/admin/locations"
-          className="mr-auto text-lg font-bold tracking-tight text-foreground hover:opacity-80"
+          className="mr-auto flex items-center gap-2 text-lg font-bold tracking-tight text-foreground hover:opacity-85"
         >
-          Campus Guide Admin
+          <span
+            aria-hidden="true"
+            className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+          >
+            <span className="text-xs font-bold">D</span>
+            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full border-2 border-card bg-amber" />
+          </span>
+          <span>Campus Guide Admin</span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -122,7 +129,7 @@ export async function AdminHeader({
                   className={cn(
                     "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
                     count > 0
-                      ? "bg-amber-muted text-amber-foreground"
+                      ? "bg-amber font-bold text-amber-contrast"
                       : "bg-muted text-muted-foreground"
                   )}
                 >

@@ -60,7 +60,7 @@ export function FeaturedLocationCard({
     <div
       data-testid="featured-location-card"
       className={cn(
-        "flex flex-col gap-3 rounded-2xl bg-card/85 p-3.5 font-sans shadow-xs",
+        "flex flex-col gap-3 rounded-2xl border border-amber/30 border-l-[3px] border-l-amber bg-card/90 p-3.5 font-sans shadow-xs",
         className
       )}
     >
@@ -68,9 +68,10 @@ export function FeaturedLocationCard({
       <div className="flex min-w-0 items-start gap-3">
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
             badgeColors.bg,
-            badgeColors.text
+            badgeColors.text,
+            badgeColors.border
           )}
           style={badgeColors.style}
         >
@@ -106,7 +107,7 @@ export function FeaturedLocationCard({
                 <span aria-hidden="true">·</span>
                 <span
                   data-testid="featured-card-distance"
-                  className="font-medium text-foreground/85"
+                  className="font-semibold text-primary"
                 >
                   {formatWalkingTime(distanceMeters, locale)} ·{" "}
                   {formatDistance(distanceMeters, locale)}

@@ -584,7 +584,13 @@ export function CampusExplorer({
           href="/"
           className="flex min-w-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Compass className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-amber"
+            />
+          </span>
           <h1 className="truncate text-base font-bold tracking-tight sm:text-xl">
             {t.appName}
           </h1>
@@ -638,7 +644,7 @@ export function CampusExplorer({
               material={isListeningVoice ? "tinted" : "clear"}
               className={cn(
                 "h-11 w-11 rounded-full px-0 text-muted-foreground",
-                isListeningVoice && "animate-pulse border-primary/40 bg-primary/15 text-primary"
+                isListeningVoice && "animate-pulse border-amber bg-amber-muted text-amber-foreground"
               )}
             >
               <Mic className="h-4 w-4" />
@@ -655,8 +661,13 @@ export function CampusExplorer({
           title={sortByNearest ? "Sorted by closest" : "Sort by closest"}
           size="md"
           pull={false}
-          material={sortByNearest ? "tinted" : "clear"}
-          className={cn("hidden h-11 w-11 rounded-full px-0 md:inline-flex", sortByNearest ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground")}
+          material="clear"
+          className={cn(
+            "hidden h-11 w-11 rounded-full px-0 md:inline-flex",
+            sortByNearest
+              ? "border-amber bg-amber-muted text-amber-foreground"
+              : "border-border text-amber-foreground"
+          )}
         >
           <SlidersHorizontal className="h-4 w-4" />
         </GlassButton>
@@ -682,7 +693,7 @@ export function CampusExplorer({
           className={cn(
             "min-h-10 shrink-0 rounded-full px-3.5 text-xs",
             selectedCategoryId === null
-              ? "border-primary bg-primary text-primary-foreground"
+              ? "border-amber/60 bg-primary text-primary-foreground"
               : "border-border text-foreground"
           )}
         >
@@ -690,9 +701,9 @@ export function CampusExplorer({
           <span>{t.allCategories}</span>
           <span
             className={cn(
-              "rounded-full px-1.5 py-0.2 text-[10px]",
+              "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
               selectedCategoryId === null
-                ? "bg-white/20 text-inherit dark:bg-black/20"
+                ? "bg-amber text-amber-contrast"
                 : "bg-muted text-muted-foreground"
             )}
           >
@@ -722,7 +733,7 @@ export function CampusExplorer({
               className={cn(
                 "min-h-10 shrink-0 rounded-full px-3.5 text-xs",
                 isSelected
-                  ? "border-primary bg-primary font-semibold text-primary-foreground"
+                  ? "border-amber/60 bg-primary font-semibold text-primary-foreground"
                   : "border-border text-foreground"
               )}
             >
@@ -734,9 +745,9 @@ export function CampusExplorer({
               <span>{localizedName}</span>
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.2 text-[10px]",
+                  "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
                   isSelected
-                    ? "bg-white/20 text-inherit dark:bg-black/20"
+                    ? "bg-amber text-amber-contrast"
                     : "bg-muted text-muted-foreground"
                 )}
               >
@@ -755,7 +766,7 @@ export function CampusExplorer({
       role="tablist"
       aria-label="Campus Directory sections"
       data-glass-host=""
-      className="relative isolate flex items-center rounded-full border border-border bg-card p-1 pointer-events-auto"
+      className="relative isolate flex items-center rounded-full border border-amber/35 bg-card p-1 ring-1 ring-amber/15 pointer-events-auto"
     >
       <GlassLens value={activeTab} />
       <button
@@ -828,17 +839,19 @@ export function CampusExplorer({
         )}
       >
         {activeTab === "saved" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
-        <Bookmark className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
+        <Bookmark
+          className={cn(
+            "relative z-20 h-3.5 w-3.5",
+            activeTab !== "saved" && bookmarks.length > 0 && "fill-amber text-amber"
+          )}
+          aria-hidden="true"
+        />
         <span className="relative z-20 inline-flex items-center gap-1">
           <span>{t.savedTab}</span>
           {bookmarks.length > 0 && (
-            <>
-              <span
-                aria-hidden="true"
-                className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
-              />
-              <span>({bookmarks.length})</span>
-            </>
+            <span className="rounded-full bg-amber px-1.5 py-0 text-[10px] font-bold leading-4 text-amber-contrast">
+              {bookmarks.length}
+            </span>
           )}
         </span>
       </button>
@@ -936,7 +949,7 @@ export function CampusExplorer({
             onKeyDown={handlePanelKeyDown}
             className="flex h-11 w-full touch-none cursor-ns-resize items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            <span className="h-1.5 w-12 rounded-full bg-muted-foreground/40 transition-colors hover:bg-muted-foreground/60" />
+            <span className="h-1.5 w-12 rounded-full bg-amber/60 transition-colors hover:bg-amber" />
           </div>
         </div>
 
@@ -950,25 +963,34 @@ export function CampusExplorer({
           data-testid="directory-subheader"
           className="flex min-h-10 items-center justify-between px-4 py-1.5 shrink-0 text-xs"
         >
-          <div className="flex items-center gap-1.5 font-semibold text-foreground sm:text-sm">
+          <div className="flex items-center gap-2 font-semibold text-foreground sm:text-sm">
             {activeTab === "services" ? (
-              <span>
-                {initialServices.length}{" "}
-                {initialServices.length === 1 ? "service" : "services"}
-              </span>
+              <>
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber" />
+                <span>
+                  {initialServices.length}{" "}
+                  {initialServices.length === 1 ? "service" : "services"}
+                </span>
+              </>
             ) : activeTab === "saved" ? (
-              <span>
-                {savedLocations.length > 0
-                  ? `${savedLocations.length} saved`
-                  : t.savedTab}
-              </span>
+              <>
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber" />
+                <span>
+                  {savedLocations.length > 0
+                    ? `${savedLocations.length} saved`
+                    : t.savedTab}
+                </span>
+              </>
             ) : (
-              <span>
-                {displayLocations.length}{" "}
-                {displayLocations.length === 1
-                  ? t.locationCountSingular
-                  : t.placesNearby}
-              </span>
+              <>
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
+                <span>
+                  {displayLocations.length}{" "}
+                  {displayLocations.length === 1
+                    ? t.locationCountSingular
+                    : t.placesNearby}
+                </span>
+              </>
             )}
           </div>
 
@@ -979,8 +1001,13 @@ export function CampusExplorer({
             aria-pressed={sortByNearest}
             size="sm"
             pull={false}
-            material={sortByNearest ? "tinted" : "clear"}
-            className={cn("min-h-9 gap-1 rounded-full px-3 text-xs font-semibold", sortByNearest ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}
+            material="clear"
+            className={cn(
+              "min-h-9 gap-1 rounded-full px-3 text-xs font-semibold",
+              sortByNearest
+                ? "border-amber bg-amber-muted text-amber-foreground"
+                : "text-amber-foreground"
+            )}
           >
             <span>{t.closest}</span>
             <ArrowUpDown className="h-3 w-3" />

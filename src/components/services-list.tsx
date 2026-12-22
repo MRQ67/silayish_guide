@@ -67,7 +67,7 @@ export function ServicesList({
           <article
             key={service.id}
             data-testid="service-item"
-            className="flex flex-col gap-2 rounded-2xl bg-card/75 p-3.5 transition-colors hover:bg-card"
+            className="flex flex-col gap-2 rounded-2xl border border-border/60 border-l-[3px] border-l-amber/75 bg-card/85 p-3.5 transition-colors hover:bg-card"
           >
             <div className="flex items-start justify-between gap-3">
               <h3 className="min-w-0 text-sm font-semibold leading-snug text-foreground">
@@ -82,9 +82,9 @@ export function ServicesList({
                   onClick={() => onSelectLocation(linkedLocation)}
                   title={`View ${linkedLocation.name} on map`}
                   data-testid={`service-on-map-${service.id}`}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-primary/30 bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/15"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-primary"
                 >
-                  <MapPin className="h-3.5 w-3.5" />
+                  <MapPin className="h-3.5 w-3.5 text-primary" />
                   <span>{t.onMap}</span>
                 </GlassButton>
               )}
@@ -99,7 +99,7 @@ export function ServicesList({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-muted-foreground">
               {service.hours && (
                 <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3 shrink-0" />
+                  <Clock className="h-3 w-3 shrink-0 text-amber-foreground" />
                   <span>{service.hours}</span>
                 </span>
               )}
@@ -107,7 +107,7 @@ export function ServicesList({
                 isEmail ? (
                   <a
                     href={`mailto:${contactStr}`}
-                    className="flex min-h-9 items-center gap-1 hover:text-foreground hover:underline"
+                    className="flex min-h-9 items-center gap-1 font-medium text-primary hover:underline"
                   >
                     <Mail className="h-3 w-3 shrink-0" />
                     <span>{contactStr}</span>
@@ -115,7 +115,7 @@ export function ServicesList({
                 ) : isPhone ? (
                   <a
                     href={`tel:${contactStr.replace(/\s+/g, "")}`}
-                    className="flex min-h-9 items-center gap-1 hover:text-foreground hover:underline"
+                    className="flex min-h-9 items-center gap-1 font-medium text-primary hover:underline"
                   >
                     <Phone className="h-3 w-3 shrink-0" />
                     <span>{contactStr}</span>

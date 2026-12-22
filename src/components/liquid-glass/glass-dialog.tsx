@@ -95,9 +95,9 @@ const DIM = 0.3
 const TINT = 0.76
 const BLUR = 12
 const PANE: GlassOptics = {
-  borderColor: '#1e2420',
-  borderAlpha: 0.12,
-  borderWidth: 0.8,
+  borderColor: '#d49a45',
+  borderAlpha: 0.24,
+  borderWidth: 1,
   frostMix: 0.94,
   frostEdge: 1.06,
   saturation: 1.12,
@@ -110,7 +110,7 @@ const PANE: GlassOptics = {
   caustic: 0.12,
   dispersion: 0,
 }
-const PANE_DARK = { tintColor: '#222924', tint: 0.86, borderColor: '#f0eee7', borderAlpha: 0.18 }
+const PANE_DARK = { tintColor: '#222924', tint: 0.86, borderColor: '#e6b566', borderAlpha: 0.24 }
 /**
  * The pane's way in and out. It only fades and grows about its own middle, so the page the glass
  * pictured behind it is the page behind it at every size. In: up from 92% on a spring

@@ -311,12 +311,12 @@ h1, h2, h3, .font-heading {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent);
+  border: 1.5px solid var(--amber);
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--card) 94%, transparent);
+  background: color-mix(in srgb, var(--card) 96%, transparent);
   padding: 0.25rem 0.625rem;
   color: var(--foreground);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--foreground) 16%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--foreground) 16%, transparent), 0 0 0 3px color-mix(in srgb, var(--amber) 18%, transparent);
   font: 600 11px/1.2 var(--font-dm-sans), sans-serif;
   white-space: nowrap;
   overflow: hidden;
@@ -327,14 +327,15 @@ h1, h2, h3, .font-heading {
 
 .selected-dest-label .selected-dest-dot {
   flex-shrink: 0;
-  width: 0.375rem;
-  height: 0.375rem;
+  width: 0.4375rem;
+  height: 0.4375rem;
   border-radius: 9999px;
   background: var(--amber);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 28%, transparent);
 }
 
 .outline-selected-glow {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--primary) 75%, transparent));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--amber) 85%, transparent));
   transition: all 0.2s ease-in-out;
 }
 
@@ -349,11 +350,11 @@ h1, h2, h3, .font-heading {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--foreground);
-  background-color: color-mix(in srgb, var(--map-surface) 94%, transparent);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
+  color: var(--amber-foreground);
+  background-color: color-mix(in srgb, var(--amber-muted) 95%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 48%, transparent);
+  border-radius: 5px;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--foreground) 12%, transparent);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;

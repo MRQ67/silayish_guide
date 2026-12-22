@@ -47,9 +47,10 @@ export function LocationListItem({
         {/* Squircle category icon (Mockup style) */}
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-colors",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors",
             badgeColors.bg,
-            badgeColors.text
+            badgeColors.text,
+            badgeColors.border
           )}
           style={badgeColors.style}
         >
@@ -75,7 +76,7 @@ export function LocationListItem({
             {distanceMeters != null && (
               <span
                 data-testid="location-distance-badge"
-                className="inline-flex items-center gap-1 font-medium text-foreground/80"
+                className="inline-flex items-center gap-1 font-semibold text-primary"
               >
                 <span>{formatWalkingTime(distanceMeters, locale)}</span>
                 <span className="text-muted-foreground">
@@ -88,7 +89,7 @@ export function LocationListItem({
       </div>
 
       <ChevronRight
-        className="h-5 w-5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5"
+        className="h-5 w-5 shrink-0 text-amber-foreground/60 transition-all group-hover:translate-x-0.5 group-hover:text-amber-foreground"
         aria-hidden="true"
       />
     </div>
@@ -113,7 +114,7 @@ export function LocationListItem({
         onClick={() => onClick(location)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "group flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl bg-transparent px-2.5 py-2.5 font-sans text-card-foreground transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "group flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl bg-transparent px-2.5 py-2.5 font-sans text-card-foreground transition-colors hover:bg-card/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
