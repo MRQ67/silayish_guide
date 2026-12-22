@@ -245,7 +245,7 @@ export function ReportsTable({
                     {/* Status */}
                     <td className="px-4 py-3 align-top whitespace-nowrap">
                       {report.status === "open" && (
-                        <span className="inline-flex items-center rounded-full border border-warning/20 bg-warning/10 px-2.5 py-0.5 text-xs font-medium text-warning">
+                        <span className="inline-flex items-center rounded-full border border-amber/35 bg-amber-muted px-2.5 py-0.5 text-xs font-medium text-amber-foreground">
                           open
                         </span>
                       )}

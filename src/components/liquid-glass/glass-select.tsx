@@ -50,11 +50,11 @@ export function GlassSelect({ label, options, id, required, value, defaultValue,
       required={required}
     >
       <div className={`flex w-full min-w-0 flex-col gap-2 ${className}`}>
-        <SelectLabel className="text-sm font-medium text-neutral-900 dark:text-white">{label}</SelectLabel>
+        <SelectLabel className="text-sm font-medium text-foreground">{label}</SelectLabel>
         <SelectTrigger
           id={id}
           data-glass-host=""
-          className="flex h-12 w-full cursor-pointer items-center justify-between rounded-full border border-black/10 bg-white/60 pr-4 pl-5 text-[15px] font-medium text-neutral-900 outline-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+          className="flex h-12 w-full cursor-pointer items-center justify-between rounded-full border border-border bg-card/70 pr-4 pl-5 text-[15px] font-medium text-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 data-[glass-tone=dark]:text-[#f0eee7] data-[glass-tone=light]:text-[#1e2420]"
         >
           <GlassPopupAnchor popup={popup} />
           <SelectValue />
@@ -67,7 +67,7 @@ export function GlassSelect({ label, options, id, required, value, defaultValue,
         data-glass-popup=""
         data-glass-skip=""
         sideOffset={12}
-        className="rounded-3xl p-1.5 text-[15px] text-neutral-900 outline-none data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+        className="rounded-3xl p-1.5 text-[15px] text-foreground outline-none data-[glass-tone=dark]:text-[#f0eee7] data-[glass-tone=light]:text-[#1e2420]"
       >
         <GlassPopupSurface popup={popup} />
         <SelectList className="max-h-72 overflow-y-auto rounded-[18px] outline-none">

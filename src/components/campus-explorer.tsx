@@ -829,8 +829,17 @@ export function CampusExplorer({
       >
         {activeTab === "saved" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
         <Bookmark className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
-        <span className="relative z-20">
-          {t.savedTab} {bookmarks.length > 0 && `(${bookmarks.length})`}
+        <span className="relative z-20 inline-flex items-center gap-1">
+          <span>{t.savedTab}</span>
+          {bookmarks.length > 0 && (
+            <>
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber"
+              />
+              <span>({bookmarks.length})</span>
+            </>
+          )}
         </span>
       </button>
     </div>
@@ -1002,7 +1011,7 @@ export function CampusExplorer({
                   <Checkbox checked={wheelchairRoute} onChange={setWheelchairRoute} label="Wheelchair accessible route" color="#176b55" />
                   {routeLoading && <p role="status" className="text-sm text-muted-foreground">Finding your location…</p>}
                   {routeMessage && <p role="alert" className="text-sm text-destructive">{routeMessage}</p>}
-                  {routeResult?.status === "no-route" && <p role="status" className="text-sm text-amber-700 dark:text-amber-300">{routeResult.reason}</p>}
+                  {routeResult?.status === "no-route" && <p role="status" className="text-sm text-amber-foreground">{routeResult.reason}</p>}
                   {routeResult?.status === "ok" && <div role="status" className="rounded-md bg-muted/70 p-3 text-sm">
                     <p><strong>{routeResult.route.distanceMeters < 1000 ? `${Math.round(routeResult.route.distanceMeters)} m` : `${(routeResult.route.distanceMeters / 1000).toFixed(1)} km`}</strong> · Approx. {routeResult.route.approximateMinutes} min walking</p>
                     <p className="mt-1">{routeResult.route.wheelchairAccessible ? "Paths are marked wheelchair accessible; entrance accessibility is unknown." : routeResult.route.wheelchairWarning}</p>

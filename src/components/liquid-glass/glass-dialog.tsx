@@ -95,7 +95,7 @@ const DIM = 0.3
 const TINT = 0.76
 const BLUR = 12
 const PANE: GlassOptics = {
-  borderColor: '#202521',
+  borderColor: '#1e2420',
   borderAlpha: 0.12,
   borderWidth: 0.8,
   frostMix: 0.94,
@@ -110,7 +110,7 @@ const PANE: GlassOptics = {
   caustic: 0.12,
   dispersion: 0,
 }
-const PANE_DARK = { tintColor: '#232a25', tint: 0.86, borderColor: '#f3f1ea', borderAlpha: 0.18 }
+const PANE_DARK = { tintColor: '#222924', tint: 0.86, borderColor: '#f0eee7', borderAlpha: 0.18 }
 /**
  * The pane's way in and out. It only fades and grows about its own middle, so the page the glass
  * pictured behind it is the page behind it at every size. In: up from 92% on a spring
@@ -129,14 +129,14 @@ const PANE_LAYOUT = 'flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5'
 const WIDTH = { dialog: 'w-[min(28rem,calc(100%-2rem))]', alert: 'w-[min(20rem,calc(100%-2rem))]' }
 /** The buttons inside the pane: capsules as tall as a finger needs. */
 const ACTION =
-  'inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 data-[pending]:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 data-[pending]:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0'
 /**
  * Apple's system colours (iOS 26): the main action in systemBlue, white words on it, and a
  * destructive answer in systemRed words on the soft button. Each has its dark-mode value.
  */
 const LOOK = {
   quiet: 'bg-foreground/10 text-foreground hover:bg-foreground/15 border border-border/50',
-  solid: 'bg-[#176b55] text-[#fffdf8] hover:bg-[#145b48] dark:bg-[#1f7d63] dark:text-[#fffdf8] dark:hover:bg-[#176b55] shadow-xs',
+  solid: 'bg-[#176b55] text-[#fffdf8] hover:bg-[#145b48] dark:bg-[#7bb49d] dark:text-[#17251e] dark:hover:bg-[#6aa48d] shadow-xs',
   // The soft button's grey under red words (`current` would be red here): the pane's ink at 10%.
   destructive:
     'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 group-data-[glass-tone=dark]/glass:bg-white/10 group-data-[glass-tone=dark]/glass:text-[#ff4245] group-data-[glass-tone=dark]/glass:hover:bg-white/15',

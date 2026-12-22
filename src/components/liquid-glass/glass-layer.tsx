@@ -512,7 +512,7 @@ const CAMPUS_GLASS_DEFAULTS = {
   fresnel: 0.78,
   inner: 0.55,
   reflection: 0.65,
-  caustic: 0.2,
+  caustic: 0.22,
   mirror: 0.16,
   dispersion: 0.03,
   saturation: 1.12,
@@ -812,7 +812,7 @@ export function GlassLayer({
             const cssGlassTint = getComputedStyle(host).getPropertyValue('--glass-tint').trim()
             const custom = o?.tintColor || (isDocDark ? (o?.dark?.tintColor || cssGlassTint) : cssGlassTint) || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
             const t = custom ? engine.resolveColor(custom) : null
-            const tc: Rgb = t ? [t[0], t[1], t[2]] : isDocDark ? [0.137, 0.165, 0.145] : luminance > 0.5 ? [0.985, 0.98, 0.965] : [0.153, 0.18, 0.161]
+            const tc: Rgb = t ? [t[0], t[1], t[2]] : isDocDark ? [0.149, 0.176, 0.157] : luminance > 0.5 ? [0.965, 0.957, 0.933] : [0.149, 0.176, 0.157]
             // Light or dark glass: lets the host pick a readable text colour (data-[glass-tone=…]:).
             const tone = 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 0.5 ? 'light' : 'dark'
             if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone

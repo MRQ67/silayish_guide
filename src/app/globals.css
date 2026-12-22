@@ -25,6 +25,10 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-amber: var(--amber);
+  --color-amber-foreground: var(--amber-foreground);
+  --color-amber-muted: var(--amber-muted);
+  --color-amber-contrast: var(--amber-contrast);
   --color-route: var(--route);
   --color-user-location: var(--user-location);
   --color-map-surface: var(--map-surface);
@@ -56,104 +60,130 @@
 }
 
 :root {
-  --background: #f6f4ee;
-  --foreground: #202521;
-  --card: #fbfaf6;
-  --card-foreground: #202521;
-  --popover: #fbfaf6;
-  --popover-foreground: #202521;
+  /* Warm neutrals */
+  --background: #f0eee7;
+  --foreground: #1e2420;
+  --card: #f8f6f0;
+  --card-foreground: #1e2420;
+  --popover: #f8f6f0;
+  --popover-foreground: #1e2420;
+  --muted: #e5e2d9;
+  --muted-foreground: #5e645f;
+  --border: #d6d2c7;
+  --input: #c5c1b5;
+  --sidebar: #ece9e0;
+  --sidebar-foreground: #1e2420;
+  --sidebar-border: #d6d2c7;
+  --campus-glass-tint: #f6f4ee;
+  --map-surface: #f0eee7;
+
+  /* Campus emerald (primary brand & actions) */
   --primary: #176b55;
   --primary-foreground: #fffdf8;
-  --secondary: #e8eee9;
-  --secondary-foreground: #24463b;
-  --muted: #ebe9e2;
-  --muted-foreground: #666b65;
-  --accent: #e7eee8;
-  --accent-foreground: #24463b;
-  --destructive: oklch(0.52 0.19 25);
-  --border: #d8d8cf;
-  --input: #c8cbc2;
+  --secondary: #e6efea;
+  --secondary-foreground: #1d3f34;
+  --accent: #e6efea;
+  --accent-foreground: #1d3f34;
   --ring: #176b55;
-  --chart-1: #176b55;
-  --chart-2: #557568;
-  --chart-3: #718b76;
-  --chart-4: #b36b20;
-  --chart-5: #8f7956;
-  --radius: 0.625rem;
-  --sidebar: #f1efe8;
-  --sidebar-foreground: #202521;
   --sidebar-primary: #176b55;
   --sidebar-primary-foreground: #fffdf8;
-  --sidebar-accent: #e7eee8;
-  --sidebar-accent-foreground: #24463b;
-  --sidebar-border: #d8d8cf;
+  --sidebar-accent: #e6efea;
+  --sidebar-accent-foreground: #1d3f34;
   --sidebar-ring: #176b55;
   --route: #176b55;
-  --user-location: #b36b20;
-  --map-surface: #f6f4ee;
   --outline-academics: #176b55;
-  --outline-administration: #557568;
-  --outline-health: #b36b20;
-  --outline-student-life: #557568;
+  --outline-administration: #4c6d5f;
+  --outline-student-life: #4c6d5f;
   --outline-default: var(--primary);
-  --path-accessible: #557568;
-  --path-inaccessible: #666b65;
-  --map-junction: #b36b20;
-  --map-draft: #b36b20;
-  --success: #557568;
-  --warning: #b36b20;
+  --path-accessible: #176b55;
+  --path-inaccessible: #5e645f;
+  --success: #176b55;
   --info: #176b55;
-  --campus-glass-tint: #fbfaf6;
+
+  /* Warm amber (selective complementary accent) */
+  --amber: #d49a45;
+  --amber-foreground: #8f5e14;
+  --amber-muted: #f5ebdc;
+  --amber-contrast: #241b0c;
+  --warning: #8f5e14;
+  --user-location: #d49a45;
+  --outline-health: #d49a45;
+  --map-junction: #d49a45;
+  --map-draft: #d49a45;
+
+  /* Destructive (errors & delete actions only) */
+  --destructive: oklch(0.52 0.19 25);
+
+  /* Charts strictly within emerald, amber, and warm neutral families */
+  --chart-1: #176b55;
+  --chart-2: #4c6d5f;
+  --chart-3: #d49a45;
+  --chart-4: #8f5e14;
+  --chart-5: #8c887d;
+  --radius: 0.625rem;
 }
 
 .dark {
+  /* Warm neutrals */
   --background: #1e2420;
-  --foreground: #f3f1ea;
-  --card: #272e29;
-  --card-foreground: #f3f1ea;
-  --popover: #272e29;
-  --popover-foreground: #f3f1ea;
+  --foreground: #f0eee7;
+  --card: #262d28;
+  --card-foreground: #f0eee7;
+  --popover: #262d28;
+  --popover-foreground: #f0eee7;
+  --muted: #2f3631;
+  --muted-foreground: #b3bab2;
+  --border: #3d4640;
+  --input: #4e5851;
+  --sidebar: #222924;
+  --sidebar-foreground: #f0eee7;
+  --sidebar-border: #3d4640;
+  --campus-glass-tint: #262d28;
+  --map-surface: #262d28;
+
+  /* Campus emerald (primary brand & actions) */
   --primary: #7bb49d;
   --primary-foreground: #17251e;
-  --secondary: #303a33;
-  --secondary-foreground: #e2ece4;
-  --muted: #303631;
-  --muted-foreground: #b2bab1;
-  --accent: #36443a;
-  --accent-foreground: #e5eee6;
-  --destructive: oklch(0.68 0.17 25);
-  --border: #414a42;
-  --input: #525b53;
+  --secondary: #2e3932;
+  --secondary-foreground: #e4eee6;
+  --accent: #334038;
+  --accent-foreground: #e8f0ea;
   --ring: #7bb49d;
-  --chart-1: #7bb49d;
-  --chart-2: #83a993;
-  --chart-3: #9fb797;
-  --chart-4: #e3ae61;
-  --chart-5: #c6ac7b;
-  --sidebar: #232a25;
-  --sidebar-foreground: #f3f1ea;
   --sidebar-primary: #7bb49d;
   --sidebar-primary-foreground: #17251e;
-  --sidebar-accent: #36443a;
-  --sidebar-accent-foreground: #e5eee6;
-  --sidebar-border: #414a42;
+  --sidebar-accent: #334038;
+  --sidebar-accent-foreground: #e8f0ea;
   --sidebar-ring: #7bb49d;
   --route: #7bb49d;
-  --user-location: #e3ae61;
-  --map-surface: #272e29;
   --outline-academics: #7bb49d;
-  --outline-administration: #83a993;
-  --outline-health: #e3ae61;
-  --outline-student-life: #83a993;
+  --outline-administration: #8cb2a0;
+  --outline-student-life: #8cb2a0;
   --outline-default: var(--primary);
-  --path-accessible: #83a993;
-  --path-inaccessible: #b2bab1;
-  --map-junction: #e3ae61;
-  --map-draft: #e3ae61;
-  --success: #83a993;
-  --warning: #e3ae61;
+  --path-accessible: #7bb49d;
+  --path-inaccessible: #b3bab2;
+  --success: #7bb49d;
   --info: #7bb49d;
-  --campus-glass-tint: #272e29;
+
+  /* Warm amber (selective complementary accent) */
+  --amber: #e6b566;
+  --amber-foreground: #e6b566;
+  --amber-muted: #3a3122;
+  --amber-contrast: #241b0c;
+  --warning: #e6b566;
+  --user-location: #e6b566;
+  --outline-health: #e6b566;
+  --map-junction: #e6b566;
+  --map-draft: #e6b566;
+
+  /* Destructive (errors & delete actions only) */
+  --destructive: oklch(0.68 0.17 25);
+
+  /* Charts strictly within emerald, amber, and warm neutral families */
+  --chart-1: #7bb49d;
+  --chart-2: #8cb2a0;
+  --chart-3: #e6b566;
+  --chart-4: #c89a50;
+  --chart-5: #9a9f96;
 }
 
 @layer base {
@@ -281,7 +311,7 @@ h1, h2, h3, .font-heading {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 55%, transparent);
   border-radius: 9999px;
   background: color-mix(in srgb, var(--card) 94%, transparent);
   padding: 0.25rem 0.625rem;
@@ -300,7 +330,7 @@ h1, h2, h3, .font-heading {
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 9999px;
-  background: var(--primary);
+  background: var(--amber);
 }
 
 .outline-selected-glow {

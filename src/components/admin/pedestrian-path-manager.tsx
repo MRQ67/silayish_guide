@@ -296,11 +296,11 @@ export function PedestrianPathManager({
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(16rem,0.75fr)_minmax(0,1.5fr)]">
       <section className="space-y-4" aria-label="Pedestrian path list">
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3" aria-label="Connectivity validation">
+        <div className="rounded-lg border border-amber/35 bg-amber-muted/60 p-3" aria-label="Connectivity validation">
           <h2 className="text-sm font-semibold">Connectivity checks</h2>
           <p className="mt-1 text-xs text-muted-foreground">Explicit links only. Nearby paths and crossings are not considered connected.</p>
           <p className="mt-2 text-xs">{graphDiagnostics.length === 0 ? "No graph diagnostics detected." : `${graphDiagnostics.length} graph diagnostic${graphDiagnostics.length === 1 ? "" : "s"} found.`}</p>
-          {graphDiagnostics.length > 0 && <ul className="mt-2 max-h-36 space-y-1 overflow-auto text-xs text-amber-900 dark:text-amber-200">{graphDiagnostics.map((item) => <li key={item.id}>{item.message}</li>)}</ul>}
+          {graphDiagnostics.length > 0 && <ul className="mt-2 max-h-36 space-y-1 overflow-auto text-xs text-amber-foreground">{graphDiagnostics.map((item) => <li key={item.id}>{item.message}</li>)}</ul>}
           <GlassAccordion
             variant="tiles"
             className="mt-3 border-t border-border/70 pt-3 text-xs"

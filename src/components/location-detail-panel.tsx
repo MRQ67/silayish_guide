@@ -219,7 +219,12 @@ export function LocationDetailPanel({
               size="sm"
               material="tinted"
               pull={false}
-              className={cn("min-h-11 flex-1 rounded-full px-4 text-xs", isRoutingActive ? "border-primary bg-primary text-primary-foreground" : "border-foreground bg-foreground text-background")}
+              className={cn(
+                "min-h-11 flex-1 rounded-full px-4 text-xs",
+                isRoutingActive
+                  ? "border-primary bg-primary/15 text-primary"
+                  : "border-primary bg-primary text-primary-foreground"
+              )}
               >
                 <CornerUpRight className="h-4 w-4" />
                 <span>
@@ -239,12 +244,17 @@ export function LocationDetailPanel({
                 }
                 title={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
                 size="md"
-                material={isBookmarked ? "tinted" : "clear"}
+                material="clear"
                 pull={false}
-                className={cn("h-11 w-11 rounded-xl px-0", isBookmarked ? "border-amber-400 bg-amber-500/10 text-amber-500" : "border-border bg-card text-muted-foreground")}
+                className={cn(
+                  "h-11 w-11 rounded-xl px-0",
+                  isBookmarked
+                    ? "border-amber/45 bg-amber-muted text-amber-foreground"
+                    : "border-border bg-card text-muted-foreground"
+                )}
               >
                 <Bookmark
-                  className={cn("h-4 w-4", isBookmarked && "fill-current")}
+                  className={cn("h-4 w-4", isBookmarked && "fill-amber text-amber")}
                 />
               </GlassButton>
             )}

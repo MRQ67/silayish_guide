@@ -467,7 +467,7 @@ export function LocationForm({
       {entrancesDirty && (
         <p
           role="status"
-          className="text-right text-xs text-amber-700 dark:text-amber-300"
+          className="text-right text-xs text-amber-foreground"
         >
           Save or discard entrance edits before saving this location.
         </p>

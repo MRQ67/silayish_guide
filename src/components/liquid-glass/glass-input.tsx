@@ -287,7 +287,7 @@ export function GlassInput({
             style={{ width: s.h, height: s.h }}
             // The glass draws the droplet at the host's outer end; the button sits inside its border,
             // so it is moved out by the clear look's 1px border to keep the cross at the droplet's centre.
-            className={`absolute top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'} grid cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] ${out ? '' : 'pointer-events-none'}`}
+            className={`absolute top-1/2 -translate-y-1/2 ${material === 'clear' ? '-right-px' : 'right-0'} grid cursor-pointer place-items-center rounded-full outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${out ? '' : 'pointer-events-none'}`}
           >
             <span
               aria-hidden

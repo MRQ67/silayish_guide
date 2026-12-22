@@ -178,17 +178,17 @@ export function FeaturedLocationCard({
             aria-label={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
             title={isBookmarked ? t.unbookmarkPlace : t.bookmarkPlace}
             size="md"
-            material={isBookmarked ? "tinted" : "clear"}
+            material="clear"
             pull={false}
             className={cn(
               "h-11 w-11 shrink-0 rounded-full px-0",
               isBookmarked
-                ? "border-warning/40 bg-warning/15 text-warning"
+                ? "border-amber/45 bg-amber-muted text-amber-foreground"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
             <Bookmark
-              className={cn("h-4 w-4", isBookmarked && "fill-current")}
+              className={cn("h-4 w-4", isBookmarked && "fill-amber text-amber")}
             />
           </GlassButton>
         )}

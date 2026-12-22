@@ -43,7 +43,7 @@ export type GlassCardProps = {
 // so it reads the same at every card size.
 const CARD_OPTICS: GlassOptics = {
   bendMode: 'radial',
-  borderColor: '#202521',
+  borderColor: '#1e2420',
   borderAlpha: 0.1,
   borderWidth: 0.8,
   outlineColor: '#000000',
@@ -66,7 +66,7 @@ const CARD_OPTICS: GlassOptics = {
 const SHADOW = '0 14px 32px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.06)'
 const TINT = 0.85
 /** Dark glass: warm campus slate tint with a subtle crisp rim (never a harsh bright white ring). */
-const DARK = { tintColor: '#232a25', tint: 0.78, borderColor: '#f3f1ea', borderAlpha: 0.16, outlineColor: '#000000', outlineAlpha: 0.14 }
+const DARK = { tintColor: '#222924', tint: 0.8, borderColor: '#f0eee7', borderAlpha: 0.16, outlineColor: '#000000', outlineAlpha: 0.14 }
 const BLUR = 3
 
 // The look before the glass draws (first paint, and the permanent look without WebGL2):
@@ -74,7 +74,7 @@ const BLUR = 3
 const fallback: Record<GlassMaterial, string> = {
   // Text follows the glass's own tone once it draws, so it reads on any backdrop.
   clear:
-    'border border-transparent bg-white/(--glass-card-tint) text-neutral-900 backdrop-blur-(--glass-card-blur) backdrop-saturate-150 dark:border-white/45 dark:bg-[#282828]/(--glass-card-tint-dark) dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+    'border border-transparent bg-[#f6f4ee]/(--glass-card-tint) text-[#1e2420] backdrop-blur-(--glass-card-blur) backdrop-saturate-150 dark:border-[#f0eee7]/20 dark:bg-[#262d28]/(--glass-card-tint-dark) dark:text-[#f0eee7] data-[glass-tone=dark]:text-[#f0eee7] data-[glass-tone=light]:text-[#1e2420]',
   tinted: '',
 }
 

@@ -119,7 +119,12 @@ export async function AdminHeader({
               {typeof count === "number" && (
                 <span
                   data-testid="open-reports-count"
-                  className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary"
+                  className={cn(
+                    "rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+                    count > 0
+                      ? "bg-amber-muted text-amber-foreground"
+                      : "bg-muted text-muted-foreground"
+                  )}
                 >
                   {count}
                 </span>

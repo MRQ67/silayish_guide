@@ -1,7 +1,7 @@
 import type { Category } from "./types"
 
 // HTML color inputs require a concrete color value; visual rendering uses CSS tokens.
-export const DEFAULT_CATEGORY_COLOR = "#00529B"
+export const DEFAULT_CATEGORY_COLOR = "#176B55"
 const HEX_COLOR = /^#[\da-fA-F]{6}$/
 
 export interface CategoryVisualStyle {

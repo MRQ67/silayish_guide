@@ -164,7 +164,7 @@ export function LocateControl({
           title="Locate me on campus"
           className={cn(
             "flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60",
-            userPosition ? "border-primary text-primary" : "text-user-location"
+            userPosition ? "border-primary text-primary" : "text-amber-foreground"
           )}
         >
           {locating ? (
