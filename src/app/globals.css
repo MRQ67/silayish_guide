@@ -103,6 +103,7 @@
   --success: #557568;
   --warning: #b36b20;
   --info: #176b55;
+  --campus-glass-tint: #fbfaf6;
 }
 
 .dark {
@@ -152,6 +153,7 @@
   --success: #83a993;
   --warning: #e3ae61;
   --info: #7bb49d;
+  --campus-glass-tint: #272e29;
 }
 
 @layer base {
@@ -179,70 +181,122 @@ h1, h2, h3, .font-heading {
   bottom: calc(env(safe-area-inset-bottom) + 0.5rem);
 }
 
+/* Bind clear glass hosts to our warm campus tint instead of pure black/white. */
+[data-glass-host] {
+  --glass-tint: var(--campus-glass-tint);
+}
+
+/* Horizontal-only category filter rail (prevents vertical swipes moving filters). */
+.category-filter-rail {
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.category-filter-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.leaflet-container {
+  background: var(--map-surface) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 10%) !important;
+}
+
 .leaflet-control-zoom a {
-  border-color: rgb(32 37 33 / 14%) !important;
-  background: rgb(255 255 255 / 78%) !important;
-  color: #202521 !important;
-  backdrop-filter: blur(10px) saturate(1.35);
+  border-color: color-mix(in srgb, var(--foreground) 10%, transparent) !important;
+  background: color-mix(in srgb, var(--card) 88%, transparent) !important;
+  color: var(--foreground) !important;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.leaflet-control-zoom a:hover {
+  background: var(--muted) !important;
+  color: var(--foreground) !important;
 }
 
 .leaflet-control-zoom a:focus-visible {
-  outline: 2px solid #176b55 !important;
-  outline-offset: 2px;
+  outline: 2px solid var(--ring) !important;
+  outline-offset: -2px;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: color-mix(in srgb, var(--card) 94%, transparent);
+  color: var(--card-foreground);
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
 }
 
 @media (max-width: 767px) {
-  .locate-control-collapsed {
-    bottom: calc(6.25rem + env(safe-area-inset-bottom)) !important;
+  .locate-control-peek {
+    bottom: calc(var(--mobile-panel-offset, calc(9.25rem + env(safe-area-inset-bottom))) + 0.75rem) !important;
   }
 
-  .mobile-map-controls-hidden .leaflet-control-container {
-    display: none;
-  }
-
-  .leaflet-control-zoom a {
-    width: 44px;
-    height: 44px;
-    line-height: 44px;
-  }
-
-  .leaflet-popup-close-button {
-    width: 44px !important;
-    height: 44px !important;
-    line-height: 44px !important;
-  }
-
-  .leaflet-control-zoom {
-    margin-top: calc(env(safe-area-inset-top) + 0.5rem) !important;
-  }
-
-  .leaflet-top.leaflet-left {
-    top: calc(env(safe-area-inset-top) + 4.5rem);
+  .locate-control-half {
+    bottom: calc(var(--mobile-panel-offset, 50dvh) + 0.75rem) !important;
   }
 
   .mobile-map-controls-hidden .leaflet-control-container {
     display: none !important;
   }
+
+  .leaflet-control-zoom a {
+    width: 40px !important;
+    height: 40px !important;
+    line-height: 40px !important;
+    font-size: 18px !important;
+  }
+
+  .leaflet-popup-close-button {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+  }
+
+  .leaflet-control-zoom {
+    margin-top: 0 !important;
+    margin-left: 0.75rem !important;
+  }
+
+  .leaflet-top.leaflet-left {
+    top: calc(env(safe-area-inset-top) + 11.25rem);
+  }
 }
 
 .selected-dest-label > div {
-  transform: translate(-50%, -2.25rem);
-  display: flex;
+  width: max-content;
+  max-width: 14rem;
+  transform: translate(-50%, -3.25rem);
+  display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
   border-radius: 9999px;
-  background: var(--map-surface);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
   padding: 0.25rem 0.625rem;
   color: var(--foreground);
-  box-shadow: 0 8px 24px color-mix(in srgb, var(--foreground) 14%, transparent);
-  font: 600 11px var(--font-dm-sans), sans-serif;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--foreground) 16%, transparent);
+  font: 600 11px/1.2 var(--font-dm-sans), sans-serif;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
   user-select: none;
 }
 
 .selected-dest-label .selected-dest-dot {
+  flex-shrink: 0;
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 9999px;

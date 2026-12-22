@@ -506,6 +506,21 @@ export function GlassStyles() {
   )
 }
 
+const CAMPUS_GLASS_DEFAULTS = {
+  rim: 0.9,
+  rimWidth: 0.9,
+  fresnel: 0.78,
+  inner: 0.55,
+  reflection: 0.65,
+  caustic: 0.2,
+  mirror: 0.16,
+  dispersion: 0.03,
+  saturation: 1.12,
+  shadow: 0.52,
+  shadowSoftness: 0.72,
+  shadowOffset: 0.45,
+} as const
+
 export function GlassLayer({
   material = 'clear',
   droplet = 'none',
@@ -791,10 +806,13 @@ export function GlassLayer({
           if (clear) {
             const o = tuneRef.current.optics
             const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2]
-            // Yours first; on a dark page, the dark glass's own colour before plain black.
-            const custom = o?.tintColor || getComputedStyle(host).getPropertyValue('--glass-tint').trim() || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
+            // Explicit light/dark tint selection: check document theme class so dark mode
+            // dialogs/cards never accidentally inherit a light tintColor or bright surface.
+            const isDocDark = document.documentElement.classList.contains('dark')
+            const cssGlassTint = getComputedStyle(host).getPropertyValue('--glass-tint').trim()
+            const custom = o?.tintColor || (isDocDark ? (o?.dark?.tintColor || cssGlassTint) : cssGlassTint) || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
             const t = custom ? engine.resolveColor(custom) : null
-            const tc: Rgb = t ? [t[0], t[1], t[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0]
+            const tc: Rgb = t ? [t[0], t[1], t[2]] : isDocDark ? [0.137, 0.165, 0.145] : luminance > 0.5 ? [0.985, 0.98, 0.965] : [0.153, 0.18, 0.161]
             // Light or dark glass: lets the host pick a readable text colour (data-[glass-tone=…]:).
             const tone = 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 0.5 ? 'light' : 'dark'
             if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone
@@ -972,23 +990,23 @@ export function GlassLayer({
           // stays within the corner, and the bend keeps the depth it has on a pill.
           bevel: (corner === null ? bevel : Math.min(bevel, (radius / unit) * 1.2)) * Math.max(0.05, o?.bevel ?? 1),
           band: corner === null || hasDroplet ? undefined : bevel * 0.35 * Math.max(0.05, o?.bendDepth ?? 1),
-          shadow: (0.12 * lerp(0.55, 1, pc) * Math.max(0, o?.shadow ?? 1)) / strength,
-          shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o?.shadowSoftness ?? 1),
-          shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o?.shadowOffset ?? 1),
+          shadow: (0.12 * lerp(0.55, 1, pc) * Math.max(0, o?.shadow ?? CAMPUS_GLASS_DEFAULTS.shadow)) / strength,
+          shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o?.shadowSoftness ?? CAMPUS_GLASS_DEFAULTS.shadowSoftness),
+          shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o?.shadowOffset ?? CAMPUS_GLASS_DEFAULTS.shadowOffset),
           shadowFlush: o?.shadowFlush,
           strength,
-          tune: o && {
-            rim: o.rim,
-            rimWidth: o.rimWidth,
-            fresnel: o.fresnel,
-            inner: o.inner,
-            reflection: o.reflection,
-            caustic: o.caustic,
-            mirror: o.mirror,
-            bendCurve: o.bendCurve,
-            bendDepth: o.bendDepth,
-            saturation: o.saturation,
-            frostEdge: o.frostEdge,
+          tune: {
+            rim: o?.rim ?? CAMPUS_GLASS_DEFAULTS.rim,
+            rimWidth: o?.rimWidth ?? CAMPUS_GLASS_DEFAULTS.rimWidth,
+            fresnel: o?.fresnel ?? CAMPUS_GLASS_DEFAULTS.fresnel,
+            inner: o?.inner ?? CAMPUS_GLASS_DEFAULTS.inner,
+            reflection: o?.reflection ?? CAMPUS_GLASS_DEFAULTS.reflection,
+            caustic: o?.caustic ?? CAMPUS_GLASS_DEFAULTS.caustic,
+            mirror: o?.mirror ?? CAMPUS_GLASS_DEFAULTS.mirror,
+            bendCurve: o?.bendCurve,
+            bendDepth: o?.bendDepth,
+            saturation: o?.saturation ?? CAMPUS_GLASS_DEFAULTS.saturation,
+            frostEdge: o?.frostEdge,
           },
           color: mixRgb(color[0], color[1], colorT),
           border: border ? mixRgb(border[0], border[1], colorT) : undefined,
@@ -1172,7 +1190,7 @@ export function GlassLayer({
                 },
                 refract: lerp(44, 37, pc) * Math.max(0, o?.refraction ?? 1),
                 magnify: Math.max(0, o?.magnify ?? 0),
-                dispersion: Math.max(0, o?.dispersion ?? 0.12),
+                dispersion: Math.max(0, o?.dispersion ?? CAMPUS_GLASS_DEFAULTS.dispersion),
                 blurCenter: Math.max(0, o?.clearBlur ?? 0.35),
                 blurEdge: Math.max(0, o?.clearBlurEdge ?? 2.2),
                 frost: clamp(darkGlass ? (o?.dark?.tint ?? tint) : tint),

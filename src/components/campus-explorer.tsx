@@ -33,7 +33,6 @@ import type {
   Service,
 } from "@/lib/types"
 import { normalizeCode, searchLocations } from "@/lib/search"
-import { getMapMarkers } from "@/lib/map-utils"
 import { getLocationDistanceMeters } from "@/lib/location-utils"
 import { calculatePedestrianRoute, calculateRouteFromGps, type RouteResult } from "@/lib/pedestrian-routing"
 import { useBookmarks } from "@/lib/use-bookmarks"
@@ -304,17 +303,6 @@ export function CampusExplorer({
     }
     return list
   }, [initialLocations, bookmarks, userLocation, sortByNearest, distanceMap])
-
-  const mapItemCount = useMemo(() => {
-    const outlinesCount = filteredLocations.filter((l) =>
-      Boolean(l.outline)
-    ).length
-    const markersCount = getMapMarkers(
-      filteredLocations,
-      initialLocations
-    ).length
-    return outlinesCount + markersCount
-  }, [filteredLocations, initialLocations])
 
   const lastSelectedIdRef = useRef<string | null>(null)
 
@@ -597,7 +585,7 @@ export function CampusExplorer({
           className="flex min-w-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Compass className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-          <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">
+          <h1 className="truncate text-base font-bold tracking-tight sm:text-xl">
             {t.appName}
           </h1>
         </Link>
@@ -674,8 +662,15 @@ export function CampusExplorer({
         </GlassButton>
       </div>
 
-      {/* Category Filter Pills (Mockup: All, Academics, Admin, Health, etc.) */}
-      <div className={cn("flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar", panelSnap === "peek" && "hidden md:flex")}>
+      {/* Category Filter Pills — clean single horizontal-only row */}
+      <div
+        role="group"
+        aria-label="Filter by category"
+        className={cn(
+          "category-filter-rail -mx-3 flex flex-nowrap items-center gap-2 overflow-x-auto px-3 pb-1 text-xs sm:-mx-4 sm:px-4 md:mx-0 md:px-0",
+          panelSnap === "peek" && "hidden md:flex"
+        )}
+      >
         <GlassButton
           type="button"
           data-testid="category-chip-all"
@@ -684,7 +679,12 @@ export function CampusExplorer({
           size="sm"
           pull={false}
           material={selectedCategoryId === null ? "tinted" : "clear"}
-          className={cn("min-h-11 shrink-0 rounded-full px-4 text-xs", selectedCategoryId === null ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-foreground")}
+          className={cn(
+            "min-h-10 shrink-0 rounded-full px-3.5 text-xs",
+            selectedCategoryId === null
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border text-foreground"
+          )}
         >
           <Layers className="h-3.5 w-3.5" />
           <span>{t.allCategories}</span>
@@ -692,7 +692,7 @@ export function CampusExplorer({
             className={cn(
               "rounded-full px-1.5 py-0.2 text-[10px]",
               selectedCategoryId === null
-                ? "bg-white/20 dark:bg-black/20 text-inherit"
+                ? "bg-white/20 text-inherit dark:bg-black/20"
                 : "bg-muted text-muted-foreground"
             )}
           >
@@ -719,7 +719,12 @@ export function CampusExplorer({
               size="sm"
               pull={false}
               material={isSelected ? "tinted" : "clear"}
-              className={cn("min-h-11 shrink-0 rounded-full px-3.5 text-xs", isSelected ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-card text-foreground")}
+              className={cn(
+                "min-h-10 shrink-0 rounded-full px-3.5 text-xs",
+                isSelected
+                  ? "border-primary bg-primary font-semibold text-primary-foreground"
+                  : "border-border text-foreground"
+              )}
             >
               <CategoryIcon
                 iconName={cat.icon}
@@ -731,7 +736,7 @@ export function CampusExplorer({
                 className={cn(
                   "rounded-full px-1.5 py-0.2 text-[10px]",
                   isSelected
-                    ? "bg-white/20 dark:bg-black/20 text-inherit"
+                    ? "bg-white/20 text-inherit dark:bg-black/20"
                     : "bg-muted text-muted-foreground"
                 )}
               >
@@ -832,18 +837,23 @@ export function CampusExplorer({
   )
 
   const snapClasses = {
-    peek: "h-[calc(5.5rem+env(safe-area-inset-bottom))]",
+    peek: "h-[calc(9.25rem+env(safe-area-inset-bottom))]",
     half: "h-[50dvh]",
     full: "h-[calc(100dvh-env(safe-area-inset-top))]",
   }
-  const scrollPaddingClass = panelSnap === "half"
-    ? "pb-[calc(5rem+env(safe-area-inset-bottom))]"
-    : "pb-[calc(1rem+env(safe-area-inset-bottom))]"
+  const scrollPaddingClass = "pb-3"
 
   return (
-    <div className="relative flex h-dvh w-full flex-col font-sans md:flex-row overflow-hidden bg-background">
+    <div
+      className="relative flex h-dvh w-full flex-col font-sans md:flex-row overflow-hidden bg-background"
+      style={
+        panelHeight === null
+          ? undefined
+          : ({ "--mobile-panel-offset": `${panelHeight}px` } as React.CSSProperties)
+      }
+    >
       {/* Top Floating Header on Mobile (Search & Category Filters) */}
-      <div className={cn("md:hidden absolute top-0 left-0 right-0 z-[400] px-3 pb-3 sm:px-4 sm:pb-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] bg-gradient-to-b from-background/90 via-background/60 to-transparent pointer-events-none", panelSnap === "full" ? "hidden" : "block")}>
+      <div className={cn("md:hidden absolute top-0 left-0 right-0 z-[400] px-3 pb-2 sm:px-4 sm:pb-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] bg-gradient-to-b from-background/95 via-background/80 to-transparent pointer-events-none", panelSnap === "full" ? "hidden" : "block")}>
         <div className="pointer-events-auto max-w-lg mx-auto">
           {FilterHeaderContent}
         </div>
@@ -865,12 +875,14 @@ export function CampusExplorer({
           onUserLocationChange={setUserLocation}
           onToggleRouting={setIsRoutingActive}
           locateControlClassName={cn(
-            "transition-all duration-300 md:bottom-5",
+            "transition-all duration-200 md:bottom-5",
             panelSnap === "peek"
-              ? "locate-control-collapsed md:flex"
-              : "hidden md:flex"
+              ? "locate-control-peek md:flex"
+              : panelSnap === "half"
+                ? "locate-control-half md:flex"
+                : "hidden md:flex"
           )}
-          mapControlsClassName={panelSnap === "peek" ? "" : "mobile-map-controls-hidden"}
+          mapControlsClassName={panelSnap === "full" ? "mobile-map-controls-hidden" : ""}
         />
       </section>
 
@@ -919,28 +931,39 @@ export function CampusExplorer({
           </div>
         </div>
 
-        {/* Desktop Sidebar Header (Hidden on Mobile) */}
-        <div className="hidden md:flex flex-col border-b border-border p-4 bg-background">
+        {/* Desktop Sidebar Header (Hidden on Mobile) — no divider lines */}
+        <div className="hidden md:flex flex-col px-4 pt-4 pb-2 bg-background">
           {FilterHeaderContent}
         </div>
 
-        {/* Subheader: Places Nearby count and Closest sort toggle (Mockup style) */}
-        <div className="flex min-h-11 items-center justify-between px-4 py-1 border-b border-border/60 shrink-0 text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-foreground sm:text-sm">
-            <span>
-              {displayLocations.length}{" "}
-              {displayLocations.length === 1
-                ? t.locationCountSingular
-                : t.placesNearby}
-            </span>
-            {panelSnap !== "peek" && mapItemCount > 0 && (
-              <span className="text-[11px] font-normal text-muted-foreground">
-                ({mapItemCount} {t.onMap})
+        {/* Subheader: context-aware count and optional Closest sort toggle — no divider lines */}
+        <div
+          data-testid="directory-subheader"
+          className="flex min-h-10 items-center justify-between px-4 py-1.5 shrink-0 text-xs"
+        >
+          <div className="flex items-center gap-1.5 font-semibold text-foreground sm:text-sm">
+            {activeTab === "services" ? (
+              <span>
+                {initialServices.length}{" "}
+                {initialServices.length === 1 ? "service" : "services"}
+              </span>
+            ) : activeTab === "saved" ? (
+              <span>
+                {savedLocations.length > 0
+                  ? `${savedLocations.length} saved`
+                  : t.savedTab}
+              </span>
+            ) : (
+              <span>
+                {displayLocations.length}{" "}
+                {displayLocations.length === 1
+                  ? t.locationCountSingular
+                  : t.placesNearby}
               </span>
             )}
           </div>
 
-          {panelSnap !== "peek" && <GlassButton
+          {activeTab === "locations" && panelSnap !== "peek" && <GlassButton
             type="button"
             data-testid="nearby-sort-toggle"
             onClick={() => setSortByNearest((prev) => !prev)}
@@ -948,7 +971,7 @@ export function CampusExplorer({
             size="sm"
             pull={false}
             material={sortByNearest ? "tinted" : "clear"}
-            className={cn("min-h-11 gap-1 rounded-full px-3 font-semibold", sortByNearest ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}
+            className={cn("min-h-9 gap-1 rounded-full px-3 text-xs font-semibold", sortByNearest ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}
           >
             <span>{t.closest}</span>
             <ArrowUpDown className="h-3 w-3" />
@@ -956,9 +979,9 @@ export function CampusExplorer({
         </div>
 
         {/* Sheet / Panel Body */}
-        <div className={cn("relative flex flex-1 flex-col overflow-hidden", panelSnap === "peek" && "hidden md:flex")}>
+        <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", panelSnap === "peek" && "hidden md:flex")}>
           {isRoutingActive && (
-            <div className="shrink-0 space-y-3 border-b border-border bg-background p-3 sm:p-4">
+            <div className="mx-3 mb-2 shrink-0 space-y-3 rounded-2xl bg-muted/45 p-3 sm:mx-4 sm:p-4">
               <div className="flex items-center justify-between">
                 <h2 className="font-semibold">Walking route status</h2>
                 <GlassButton type="button" onClick={() => { setIsRoutingActive(false); setRouteMessage(null) }} size="sm" material="clear" pull={false} className="min-h-11 px-2 text-sm text-muted-foreground underline">Close route status</GlassButton>
@@ -989,17 +1012,20 @@ export function CampusExplorer({
             </div>
           )}
           {activeTab === "services" ? (
-            /* Services Panel */
+            /* Services Panel — single scroll container filling available vertical space */
             <div
               id="panel-services"
               role="tabpanel"
               aria-labelledby="tab-services"
-            className={cn("flex flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 md:pb-16", scrollPaddingClass)}
+              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pt-1 sm:px-4", scrollPaddingClass)}
             >
               <ServicesList
                 services={initialServices}
                 allLocations={initialLocations}
-                onSelectLocation={handleSelectLocation}
+                onSelectLocation={(location) => {
+                  setActiveTab("locations")
+                  handleSelectLocation(location)
+                }}
               />
             </div>
           ) : activeTab === "saved" ? (
@@ -1008,7 +1034,7 @@ export function CampusExplorer({
               id="panel-saved"
               role="tabpanel"
               aria-labelledby="tab-saved"
-              className={cn("flex flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 md:pb-16", scrollPaddingClass)}
+              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pt-1 sm:px-4", scrollPaddingClass)}
             >
               {selectedLocation ? (
                 <LocationDetailPanel
@@ -1053,7 +1079,7 @@ export function CampusExplorer({
               id="panel-locations"
               role="tabpanel"
               aria-labelledby="tab-locations"
-              className={cn("flex flex-1 flex-col overflow-y-auto overscroll-contain p-3 sm:p-4 md:pb-16", scrollPaddingClass)}
+              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pt-1 sm:px-4", scrollPaddingClass)}
             >
               {selectedLocation && showFullDetails ? (
                 /* Full details view */
@@ -1133,10 +1159,11 @@ export function CampusExplorer({
             </div>
           )}
 
-          {/* Bottom Floating Navigation Dock (Centered over sheet) */}
-          <div className={cn("safe-area-dock absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none", panelSnap === "half" ? "block md:block" : "hidden md:block")}>
-            {FloatingNavigationDock}
-          </div>
+        </div>
+
+        {/* Persistent Liquid Glass Navigation Dock — always visible across all sheet states and desktop */}
+        <div className="shrink-0 bg-map-surface/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex justify-center md:bg-background md:pb-2.5">
+          {FloatingNavigationDock}
         </div>
       </section>
     </div>

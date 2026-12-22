@@ -52,7 +52,7 @@ export function ServicesList({
   return (
     <div
       data-testid="services-list"
-      className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-3 sm:p-4 font-sans"
+      className="flex flex-1 flex-col gap-2.5 font-sans"
     >
       {services.map((service) => {
         const linkedLocation = service.location_id
@@ -67,38 +67,39 @@ export function ServicesList({
           <article
             key={service.id}
             data-testid="service-item"
-            className="flex flex-col gap-2 rounded-lg border border-border bg-card p-3 shadow-2xs"
+            className="flex flex-col gap-2 rounded-2xl bg-card/75 p-3.5 transition-colors hover:bg-card"
           >
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-semibold text-foreground text-sm">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="min-w-0 text-sm font-semibold leading-snug text-foreground">
                 {service.name}
               </h3>
               {linkedLocation && (
                 <GlassButton
                   type="button"
-                  material="tinted"
+                  material="clear"
                   pull={false}
+                  size="sm"
                   onClick={() => onSelectLocation(linkedLocation)}
                   title={`View ${linkedLocation.name} on map`}
                   data-testid={`service-on-map-${service.id}`}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-primary/30 bg-primary/10 px-3 text-xs font-medium text-primary hover:bg-primary/15"
                 >
-                  <MapPin className="h-3 w-3" />
+                  <MapPin className="h-3.5 w-3.5" />
                   <span>{t.onMap}</span>
                 </GlassButton>
               )}
             </div>
 
             {service.description && (
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {service.description}
               </p>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-1.5 text-[11px] text-muted-foreground border-t border-border/50">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-muted-foreground">
               {service.hours && (
                 <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3" />
+                  <Clock className="h-3 w-3 shrink-0" />
                   <span>{service.hours}</span>
                 </span>
               )}
@@ -106,17 +107,17 @@ export function ServicesList({
                 isEmail ? (
                   <a
                     href={`mailto:${contactStr}`}
-                    className="flex min-h-11 items-center gap-1 px-1 hover:text-foreground hover:underline"
+                    className="flex min-h-9 items-center gap-1 hover:text-foreground hover:underline"
                   >
-                    <Mail className="h-3 w-3" />
+                    <Mail className="h-3 w-3 shrink-0" />
                     <span>{contactStr}</span>
                   </a>
                 ) : isPhone ? (
                   <a
                     href={`tel:${contactStr.replace(/\s+/g, "")}`}
-                    className="flex min-h-11 items-center gap-1 px-1 hover:text-foreground hover:underline"
+                    className="flex min-h-9 items-center gap-1 hover:text-foreground hover:underline"
                   >
-                    <Phone className="h-3 w-3" />
+                    <Phone className="h-3 w-3 shrink-0" />
                     <span>{contactStr}</span>
                   </a>
                 ) : (
@@ -126,7 +127,7 @@ export function ServicesList({
                 )
               )}
               {linkedLocation && (
-                <span className="flex items-center gap-1 font-medium text-foreground">
+                <span className="flex items-center gap-1.5 font-medium text-foreground/85">
                   <span>{linkedLocation.name}</span>
                   {linkedLocation.code && (
                     <CodeBadge code={linkedLocation.code} />

@@ -1,10 +1,9 @@
 "use client"
 
-import { Bookmark, CornerUpRight, Info, X } from "lucide-react"
+import { Bookmark, CornerUpRight, X } from "lucide-react"
 import type { Location } from "@/lib/types"
 import { CodeBadge } from "@/components/code-badge"
 import { CategoryIcon } from "@/components/category-icon"
-import { ShareLocationButton } from "@/components/share-location-button"
 import { useLanguage } from "@/components/language-provider"
 import {
   formatDistance,
@@ -61,31 +60,15 @@ export function FeaturedLocationCard({
     <div
       data-testid="featured-location-card"
       className={cn(
-        "relative flex flex-col gap-3 rounded-2xl border border-border/80 bg-card p-3.5 sm:p-4 shadow-sm font-sans transition-all",
+        "flex flex-col gap-3 rounded-2xl bg-card/85 p-3.5 font-sans shadow-xs",
         className
       )}
     >
-      {/* Top close button if onClose provided */}
-      {onClose && (
-        <GlassButton
-          type="button"
-          onClick={onClose}
-          aria-label={t.backToAll}
-          size="md"
-          material="clear"
-          pull={false}
-          className="absolute top-2 right-2 h-11 w-11 rounded-full px-0 text-muted-foreground"
-        >
-          <X className="h-4 w-4" />
-        </GlassButton>
-      )}
-
-      {/* Row 1: Squircle Icon + Name/Code/Desc/Hours */}
-      <div className="flex items-start gap-3">
-        {/* Squircle category icon */}
+      {/* Row 1: Category Icon + Title/Meta + Close button in flex flow */}
+      <div className="flex min-w-0 items-start gap-3">
         <div
           className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
             badgeColors.bg,
             badgeColors.text
           )}
@@ -93,70 +76,96 @@ export function FeaturedLocationCard({
         >
           <CategoryIcon
             iconName={location.category?.icon || "map-pin"}
-            className="h-6 w-6"
+            className="h-5 w-5"
           />
         </div>
 
-        <div className="flex flex-col min-w-0 flex-1 pr-5">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <h3 className="font-bold text-foreground text-base sm:text-lg leading-tight">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h3 className="text-base font-bold leading-snug text-foreground">
               {location.name}
             </h3>
             <CodeBadge code={location.code} />
           </div>
 
           {location.description && (
-            <p className="line-clamp-1 mt-0.5 text-xs text-muted-foreground">
+            <p className="line-clamp-1 text-xs text-muted-foreground">
               {location.description}
             </p>
           )}
 
-          {/* Status & Distance Meta Line */}
-          <div className="mt-1 flex items-center gap-1.5 text-xs flex-wrap">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             {location.opening_hours ? (
-              <span className="inline-flex items-center gap-1 font-medium text-success">
-                <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse" />
-                <span>{location.opening_hours}</span>
-              </span>
+              <span className="truncate">{location.opening_hours}</span>
             ) : categoryName ? (
-              <span className="text-muted-foreground font-medium">
-                {categoryName}
-              </span>
+              <span>{categoryName}</span>
             ) : null}
 
             {distanceMeters != null && (
               <>
-                <span className="text-muted-foreground/60">·</span>
+                <span aria-hidden="true">·</span>
                 <span
                   data-testid="featured-card-distance"
-                  className="font-medium text-foreground/80 inline-flex items-center gap-1"
+                  className="font-medium text-foreground/85"
                 >
-                  <span>{formatWalkingTime(distanceMeters, locale)}</span>
-                  <span className="text-muted-foreground">
-                    · {formatDistance(distanceMeters, locale)}
-                  </span>
+                  {formatWalkingTime(distanceMeters, locale)} ·{" "}
+                  {formatDistance(distanceMeters, locale)}
                 </span>
               </>
             )}
           </div>
         </div>
+
+        {onClose && (
+          <GlassButton
+            type="button"
+            onClick={onClose}
+            aria-label={t.backToAll}
+            size="md"
+            material="clear"
+            pull={false}
+            className="h-9 w-9 shrink-0 rounded-full px-0 text-muted-foreground hover:text-foreground"
+          >
+            <X className="h-4 w-4" />
+          </GlassButton>
+        )}
       </div>
 
-      {/* Row 2: Action Buttons (Mockup: Primary Directions pill + Bookmark square + Share square) */}
-      <div className="flex items-center gap-2 pt-1">
+      {/* Row 2: One primary action + compact secondary glass icon buttons */}
+      <div className="flex min-w-0 items-center gap-2">
+        {onViewDetails && (
+          <GlassButton
+            type="button"
+            onClick={onViewDetails}
+            data-testid="featured-view-details-button"
+            size="sm"
+            material="tinted"
+            pull={false}
+            className="min-h-11 min-w-0 flex-1 rounded-full border-primary bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          >
+            <span>{t.viewFullDetails}</span>
+          </GlassButton>
+        )}
+
         {onStartDirections && (
           <GlassButton
             type="button"
             onClick={onStartDirections}
             data-testid="featured-directions-button"
             aria-pressed={isRoutingActive}
-            size="sm"
-            material="tinted"
+            aria-label={isRoutingActive ? t.stopDirections : t.getDirections}
+            title={isRoutingActive ? t.stopDirections : t.getDirections}
+            size="md"
+            material={isRoutingActive ? "tinted" : "clear"}
             pull={false}
-            className="min-h-11 flex-1 rounded-full border-primary bg-primary px-4 text-xs text-primary-foreground"
+            className={cn(
+              "h-11 w-11 shrink-0 rounded-full px-0",
+              isRoutingActive
+                ? "border-primary bg-primary/15 text-primary"
+                : "text-foreground"
+            )}
           >
             <CornerUpRight className="h-4 w-4" />
-            <span>{isRoutingActive ? t.stopDirections : t.getDirections}</span>
           </GlassButton>
         )}
 
@@ -171,32 +180,16 @@ export function FeaturedLocationCard({
             size="md"
             material={isBookmarked ? "tinted" : "clear"}
             pull={false}
-            className={cn("h-11 w-11 rounded-xl px-0", isBookmarked ? "border-amber-400 bg-amber-500/10 text-amber-500" : "border-border/80 bg-card text-muted-foreground")}
+            className={cn(
+              "h-11 w-11 shrink-0 rounded-full px-0",
+              isBookmarked
+                ? "border-warning/40 bg-warning/15 text-warning"
+                : "text-muted-foreground hover:text-foreground"
+            )}
           >
             <Bookmark
-              className={cn("h-4 w-4", isBookmarked && "fill-amber-500")}
+              className={cn("h-4 w-4", isBookmarked && "fill-current")}
             />
-          </GlassButton>
-        )}
-
-        <ShareLocationButton
-          location={location}
-          className="h-11 min-w-11 px-3 rounded-xl border border-border/80 bg-card text-muted-foreground hover:text-foreground"
-        />
-
-        {onViewDetails && (
-          <GlassButton
-            type="button"
-            onClick={onViewDetails}
-            data-testid="featured-view-details-button"
-            aria-label={t.viewFullDetails}
-            title={t.viewFullDetails}
-            size="md"
-            material="clear"
-            pull={false}
-            className="h-11 w-11 rounded-xl border-border/80 bg-card px-0 text-muted-foreground"
-          >
-            <Info className="h-4 w-4" />
           </GlassButton>
         )}
       </div>

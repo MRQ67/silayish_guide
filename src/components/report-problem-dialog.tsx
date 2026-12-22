@@ -156,17 +156,16 @@ export function ReportProblemDialog({ locationId, locationName, className = "" }
 
               <GlassDialogFooter>
                 <GlassDialogClose type="button" disabled={isSubmitting} className="min-h-11">Cancel</GlassDialogClose>
-                <GlassButton
+                <GlassDialogClose
                   ref={successButtonRef}
                   type="submit"
-                  size="sm"
-                  material="tinted"
+                  variant="solid"
                   disabled={isSubmitting || message.trim().length === 0}
-                  className="min-h-11 border-primary bg-primary text-primary-foreground"
+                  className="min-h-11 disabled:opacity-60"
                 >
                   {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{isSubmitting ? "Submitting..." : "Submit report"}</span>
-                </GlassButton>
+                </GlassDialogClose>
               </GlassDialogFooter>
             </form>
           )}

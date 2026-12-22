@@ -43,30 +43,30 @@ export type GlassCardProps = {
 // so it reads the same at every card size.
 const CARD_OPTICS: GlassOptics = {
   bendMode: 'radial',
-  // Light glass has neither line: their colours and widths stay, so a `borderAlpha` or an
-  // `outlineAlpha` of yours is all it takes to draw one.
-  borderColor: '#000000',
-  borderAlpha: 0,
-  borderWidth: 0.95,
+  borderColor: '#202521',
+  borderAlpha: 0.1,
+  borderWidth: 0.8,
   outlineColor: '#000000',
   outlineAlpha: 0,
   outlineWidth: 0.1,
-  frostMix: 1,
-  frostEdge: 1,
-  saturation: 1.5,
-  refraction: 1,
-  bendDepth: 0.7,
-  bendCurve: 12,
+  frostMix: 0.94,
+  frostEdge: 1.06,
+  saturation: 1.12,
+  refraction: 0.45,
+  bendDepth: 0.35,
+  bendCurve: 14,
   dispersion: 0,
   magnify: 0,
-  light: 0,
+  light: 0.25,
   cursorLight: false,
   shadow: 0,
+  mirror: 0.1,
+  caustic: 0.1,
 }
-const SHADOW = '0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)'
+const SHADOW = '0 14px 32px rgba(0, 0, 0, 0.10), 0 4px 12px rgba(0, 0, 0, 0.06)'
 const TINT = 0.85
-/** Dark glass: its own tint colour and cover, a white line just inside the rim and a faint black outline on the very edge. */
-const DARK = { tintColor: '#282828', tint: 0.62, borderColor: '#ffffff', borderAlpha: 0.45, outlineColor: '#000000', outlineAlpha: 0.17 }
+/** Dark glass: warm campus slate tint with a subtle crisp rim (never a harsh bright white ring). */
+const DARK = { tintColor: '#232a25', tint: 0.78, borderColor: '#f3f1ea', borderAlpha: 0.16, outlineColor: '#000000', outlineAlpha: 0.14 }
 const BLUR = 3
 
 // The look before the glass draws (first paint, and the permanent look without WebGL2):

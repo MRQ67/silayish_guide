@@ -207,8 +207,8 @@ export function LocationDetailPanel({
           </div>
         )}
 
-        {/* Action Buttons Row (Mockup Style: Primary Directions + Bookmark + Share) */}
-        <div className="flex flex-col gap-2 rounded-xl border border-border bg-card/60 p-3 shadow-xs">
+        {/* Action Buttons Row */}
+        <div className="flex flex-col gap-2.5 rounded-2xl bg-muted/45 p-3">
           <div className="flex items-center gap-2">
             {onStartDirections && (
               <GlassButton
@@ -252,7 +252,7 @@ export function LocationDetailPanel({
             <ShareLocationButton location={location} />
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
             <ReportProblemDialog
               locationId={location.id}
               locationName={location.name}

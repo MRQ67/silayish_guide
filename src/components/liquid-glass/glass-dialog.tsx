@@ -92,10 +92,25 @@ const DIM = 0.3
  * and is a little heavier at the rim, a bend that stays close to the edge, and a 0.3 px line:
  * black at 8% on light glass, white at 79% on dark.
  */
-const TINT = 0.6
-const BLUR = 10.25
-const PANE: GlassOptics = { borderColor: '#000000', borderAlpha: 0.08, borderWidth: 0.3, frostMix: 0.89, frostEdge: 1.15, bendDepth: 0.7, bendCurve: 12 }
-const PANE_DARK = { tintColor: '#000000', borderColor: '#ffffff', borderAlpha: 0.79 }
+const TINT = 0.76
+const BLUR = 12
+const PANE: GlassOptics = {
+  borderColor: '#202521',
+  borderAlpha: 0.12,
+  borderWidth: 0.8,
+  frostMix: 0.94,
+  frostEdge: 1.06,
+  saturation: 1.12,
+  refraction: 0.3,
+  bendDepth: 0.24,
+  bendCurve: 16,
+  light: 0.3,
+  rim: 0.7,
+  mirror: 0.08,
+  caustic: 0.12,
+  dispersion: 0,
+}
+const PANE_DARK = { tintColor: '#232a25', tint: 0.86, borderColor: '#f3f1ea', borderAlpha: 0.18 }
 /**
  * The pane's way in and out. It only fades and grows about its own middle, so the page the glass
  * pictured behind it is the page behind it at every size. In: up from 92% on a spring
@@ -120,8 +135,8 @@ const ACTION =
  * destructive answer in systemRed words on the soft button. Each has its dark-mode value.
  */
 const LOOK = {
-  quiet: 'bg-current/10 hover:bg-current/15',
-  solid: 'bg-[#0088ff] text-white hover:brightness-95 group-data-[glass-tone=dark]/glass:bg-[#0091ff] group-data-[glass-tone=dark]/glass:hover:brightness-110',
+  quiet: 'bg-foreground/10 text-foreground hover:bg-foreground/15 border border-border/50',
+  solid: 'bg-[#176b55] text-[#fffdf8] hover:bg-[#145b48] dark:bg-[#1f7d63] dark:text-[#fffdf8] dark:hover:bg-[#176b55] shadow-xs',
   // The soft button's grey under red words (`current` would be red here): the pane's ink at 10%.
   destructive:
     'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 group-data-[glass-tone=dark]/glass:bg-white/10 group-data-[glass-tone=dark]/glass:text-[#ff4245] group-data-[glass-tone=dark]/glass:hover:bg-white/15',
@@ -211,8 +226,8 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
         }
         {...rest}
       >
-        {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
-        <span aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
+        {/* A softer, controlled shadow under the glass pane. */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_18px_46px_rgb(0_0_0/0.20)]" />
         {children}
       </DialogContent>
     </>
