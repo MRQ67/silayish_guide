@@ -255,7 +255,7 @@ export function GlassInput({
     >
       {/* The glass layer must be the host's first child. Still under the pointer, as a field is. */}
       <GlassLayer material={material} tint={tint} blur={blur} swell={false} droplet={clearable ? (out ? 'apart' : 'merged') : 'none'} optics={glass} />
-      {start && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{start}</span>}
+      {start && <span className="flex shrink-0 items-center whitespace-nowrap opacity-80 select-none">{start}</span>}
       <Input
         controller={field}
         value={value}
@@ -266,10 +266,10 @@ export function GlassInput({
           onValueChange?.(next, details)
           queueMicrotask(() => setTyped(field.getValue() !== ''))
         }}
-        className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-current/50 disabled:cursor-not-allowed ${inputClassName}`}
+        className={`h-full min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground disabled:cursor-not-allowed ${inputClassName}`}
         {...rest}
       />
-      {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-60 select-none">{end}</span>}
+      {end && <span className="flex shrink-0 items-center whitespace-nowrap opacity-80 select-none">{end}</span>}
       {clearable && (
         <>
           {/* The text's room closes as the body pulls back from the droplet (a child, so the glass

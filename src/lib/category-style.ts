@@ -46,7 +46,7 @@ function shade(color: string, amount: number): string {
 }
 
 function tint(color: string, amount: number): string {
-  return `color-mix(in srgb, ${color} ${amount * 100}%, var(--card))`
+  return `color-mix(in srgb, ${color} ${Math.round(amount * 100)}%, var(--card))`
 }
 
 export function resolveCategoryStyle(
@@ -63,9 +63,9 @@ export function resolveCategoryStyle(
     stroke: shade(color, 0.25),
     fill: color,
     selectedStroke: shade(color, 0.4),
-    badgeBackground: tint(color, 0.2),
-    badgeText: `color-mix(in srgb, ${color} 78%, var(--foreground))`,
-    badgeBorder: `color-mix(in srgb, ${color} 42%, transparent)`,
+    badgeBackground: tint(color, 0.14),
+    badgeText: `color-mix(in srgb, ${color} 42%, var(--foreground))`,
+    badgeBorder: `color-mix(in srgb, ${color} 45%, transparent)`,
   }
 }
 

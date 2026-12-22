@@ -256,7 +256,7 @@ export function LocationDetailPanel({
                 )}
               >
                 <Bookmark
-                  className={cn("h-4 w-4", isBookmarked && "fill-amber text-amber")}
+                  className={cn("h-4 w-4", isBookmarked && "fill-amber-foreground text-amber-foreground")}
                 />
               </GlassButton>
             )}

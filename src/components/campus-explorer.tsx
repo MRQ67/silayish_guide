@@ -740,7 +740,7 @@ export function CampusExplorer({
               <CategoryIcon
                 iconName={cat.icon}
                 className="h-3.5 w-3.5"
-                style={isSelected ? undefined : { color: resolveCategoryStyle(cat).color }}
+                style={isSelected ? undefined : { color: resolveCategoryStyle(cat).badgeText }}
               />
               <span>{localizedName}</span>
               <span
@@ -842,16 +842,20 @@ export function CampusExplorer({
         <Bookmark
           className={cn(
             "relative z-20 h-3.5 w-3.5",
-            activeTab !== "saved" && bookmarks.length > 0 && "fill-amber text-amber"
+            activeTab !== "saved" && bookmarks.length > 0 && "fill-amber-foreground text-amber-foreground"
           )}
           aria-hidden="true"
         />
         <span className="relative z-20 inline-flex items-center gap-1">
           <span>{t.savedTab}</span>
           {bookmarks.length > 0 && (
-            <span className="rounded-full bg-amber px-1.5 py-0 text-[10px] font-bold leading-4 text-amber-contrast">
-              {bookmarks.length}
-            </span>
+            activeTab === "saved" ? (
+              <span className="text-[11px] font-bold">({bookmarks.length})</span>
+            ) : (
+              <span className="rounded-full bg-amber px-1.5 py-0 text-[10px] font-bold leading-4 text-amber-contrast">
+                {bookmarks.length}
+              </span>
+            )
           )}
         </span>
       </button>
@@ -949,7 +953,7 @@ export function CampusExplorer({
             onKeyDown={handlePanelKeyDown}
             className="flex h-11 w-full touch-none cursor-ns-resize items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
           >
-            <span className="h-1.5 w-12 rounded-full bg-amber/60 transition-colors hover:bg-amber" />
+            <span className="h-1.5 w-12 rounded-full bg-amber-foreground transition-colors hover:bg-amber" />
           </div>
         </div>
 

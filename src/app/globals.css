@@ -70,7 +70,7 @@
   --muted: #e5e2d9;
   --muted-foreground: #5e645f;
   --border: #d6d2c7;
-  --input: #c5c1b5;
+  --input: #7d7b70;
   --sidebar: #ece9e0;
   --sidebar-foreground: #1e2420;
   --sidebar-border: #d6d2c7;
@@ -134,7 +134,7 @@
   --muted: #2f3631;
   --muted-foreground: #b3bab2;
   --border: #3d4640;
-  --input: #4e5851;
+  --input: #6f7b72;
   --sidebar: #222924;
   --sidebar-foreground: #f0eee7;
   --sidebar-border: #3d4640;
@@ -360,6 +360,26 @@ h1, h2, h3, .font-heading {
   user-select: none;
 }
 
+
+.leaflet-control-attribution {
+  background: color-mix(in srgb, var(--card) 92%, transparent) !important;
+  color: var(--muted-foreground) !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 6px;
+}
+
+.leaflet-control-attribution a {
+  color: var(--primary) !important;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.leaflet-control-attribution a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
 
 /* Leaflet Dark Mode Popup Overrides */
 .dark .leaflet-popup-content-wrapper,

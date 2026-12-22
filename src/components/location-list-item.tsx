@@ -89,7 +89,7 @@ export function LocationListItem({
       </div>
 
       <ChevronRight
-        className="h-5 w-5 shrink-0 text-amber-foreground/60 transition-all group-hover:translate-x-0.5 group-hover:text-amber-foreground"
+        className="h-5 w-5 shrink-0 text-amber-foreground transition-transform group-hover:translate-x-0.5"
         aria-hidden="true"
       />
     </div>

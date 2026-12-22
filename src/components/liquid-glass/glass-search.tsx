@@ -208,7 +208,7 @@ const fallback: Record<GlassMaterial, string> = {
 
 const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 const Lens = () => (
-  <svg {...svg} className="size-[18px] shrink-0 opacity-60">
+  <svg {...svg} className="size-[18px] shrink-0 opacity-80">
     <circle cx="11" cy="11" r="7" />
     <path d="m20 20-3.5-3.5" />
   </svg>
@@ -509,9 +509,9 @@ export function GlassSearch({
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] leading-5 font-medium">{row.item.label}</span>
-        {row.item.description && <span className="block truncate text-xs leading-4 opacity-60">{row.item.description}</span>}
+        {row.item.description && <span className="block truncate text-xs leading-4 opacity-80">{row.item.description}</span>}
       </span>
-      {rootList && <span className="shrink-0 pr-1 text-xs opacity-50">{row.layer.label}</span>}
+      {rootList && <span className="shrink-0 pr-1 text-xs opacity-80">{row.layer.label}</span>}
     </>
   )
   const rowClass =
@@ -591,7 +591,7 @@ export function GlassSearch({
               />
               {/* The placeholder, drawn here: still while it fits, flowing without end (two copies, sliding by one) while it does not. */}
               {placeholder && (
-                <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-current/50" style={flow && !query ? FLOW_MASK : undefined}>
+                <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden whitespace-pre text-muted-foreground" style={flow && !query ? FLOW_MASK : undefined}>
                   <span ref={sizer} className="invisible absolute">
                     {placeholder}
                   </span>
@@ -612,7 +612,7 @@ export function GlassSearch({
                 <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center overflow-hidden font-medium whitespace-pre">
                   <span className="invisible">{query}</span>
                   <span className="rounded-[5px] bg-current/15">{completion}</span>
-                  <span className="truncate font-normal opacity-50"> — {top.layer.label}</span>
+                  <span className="truncate font-normal opacity-80"> — {top.layer.label}</span>
                 </span>
               )}
             </div>
@@ -663,7 +663,7 @@ export function GlassSearch({
               </div>
             )}
             {open && !loading && rows.length === 0 && (
-              <CommandEmpty className="px-4 py-6 text-center text-sm opacity-60">{empty}</CommandEmpty>
+              <CommandEmpty className="px-4 py-6 text-center text-sm opacity-80">{empty}</CommandEmpty>
             )}
           </div>
         </div>
