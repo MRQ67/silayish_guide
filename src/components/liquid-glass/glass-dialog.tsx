@@ -40,6 +40,7 @@ import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogDescription, 
 import { Children, createContext, useContext, useMemo, type ButtonHTMLAttributes, type ComponentProps, type CSSProperties, type HTMLAttributes, type ReactElement, type ReactNode } from 'react'
 
 import { GlassButton, type GlassButtonProps } from './glass-button'
+import { GlassCard, type GlassCardProps } from './glass-card'
 import type { GlassOptics } from './glass-layer'
 
 export { createAlertDialogController, createConfirm } from '@ui-sdk/react/alert-dialog'
@@ -69,8 +70,8 @@ export type GlassDialogContentProps = {
   tint?: number
   /** The pane's glass: how much the page is frosted, in px like CSS `blur()` (default 10.25). */
   blur?: number
-  optics?: GlassOptics
-} & Omit<ComponentProps<typeof DialogContent>, 'children' | 'className' | 'render'>
+} & Pick<GlassCardProps, 'optics'> &
+  Omit<ComponentProps<typeof DialogContent>, 'children' | 'className' | 'render'>
 
 export type GlassDialogCloseProps = {
   /**
@@ -109,18 +110,21 @@ const MOTION =
  * the buttons 14 px, 48 px tall capsules 10 px apart, and corners of 14 + 24 = 38 px. An alert
  * is narrower than a dialog (20rem, a phone's alert), a dialog leaves room for a form (28rem).
  */
-const PANE_LAYOUT = 'flex-col gap-4 rounded-2xl border border-border bg-popover/95 px-5 pt-5 pb-4 text-popover-foreground shadow-xl backdrop-blur-xl'
+const PANE_LAYOUT = 'flex-col gap-4 rounded-[38px] px-[22px] pt-[23px] pb-3.5'
 const WIDTH = { dialog: 'w-[min(28rem,calc(100%-2rem))]', alert: 'w-[min(20rem,calc(100%-2rem))]' }
 /** The buttons inside the pane: capsules as tall as a finger needs. */
 const ACTION =
-  'inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold whitespace-nowrap outline-none transition-[background-color,opacity,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.98] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45 data-[pending]:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0'
+  'inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold whitespace-nowrap outline-none transition-[background-color,scale] duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-40 data-[pending]:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0'
 /**
- * Theme-aware dialog action styling that preserves contrast in both light and dark modes.
+ * Apple's system colours (iOS 26): the main action in systemBlue, white words on it, and a
+ * destructive answer in systemRed words on the soft button. Each has its dark-mode value.
  */
 const LOOK = {
-  quiet: 'border border-border bg-secondary text-secondary-foreground hover:bg-muted',
-  solid: 'bg-primary text-primary-foreground hover:bg-primary/90',
-  destructive: 'border border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20',
+  quiet: 'bg-current/10 hover:bg-current/15',
+  solid: 'bg-[#0088ff] text-white hover:brightness-95 group-data-[glass-tone=dark]/glass:bg-[#0091ff] group-data-[glass-tone=dark]/glass:hover:brightness-110',
+  // The soft button's grey under red words (`current` would be red here): the pane's ink at 10%.
+  destructive:
+    'bg-neutral-900/10 text-[#ff383c] hover:bg-neutral-900/15 group-data-[glass-tone=dark]/glass:bg-white/10 group-data-[glass-tone=dark]/glass:text-[#ff4245] group-data-[glass-tone=dark]/glass:hover:bg-white/15',
 }
 
 /** The parts the dialog is made of: a dialog's, or an alert dialog's. The glass is the same. */
@@ -198,12 +202,17 @@ export function GlassDialogContent({ children, className = '', dim = DIM, tint =
           onKeyDown?.(event)
         }}
         render={
-          <div
-            className={`group/glass ${place} inset-0 m-auto flex h-fit ${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT} overflow-visible text-[15px] outline-none ${MOTION} ${className}`}
+          <GlassCard
+            tint={tint}
+            blur={blur}
+            optics={glass}
+            className={`group/glass ${place} inset-0 m-auto flex h-fit ${within} ${WIDTH[parts === ALERT ? 'alert' : 'dialog']} ${PANE_LAYOUT} overflow-visible! text-[15px] outline-none ${MOTION} ${className}`}
           />
         }
         {...rest}
       >
+        {/* A deeper shadow than a card's, under it: the pane stands off the page. */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 -z-[3] rounded-[inherit] shadow-[0_28px_70px_rgb(0_0_0/0.16)]" />
         {children}
       </DialogContent>
     </>

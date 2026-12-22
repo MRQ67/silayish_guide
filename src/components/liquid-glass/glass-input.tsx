@@ -107,8 +107,10 @@ const OPTICS: GlassOptics = {
 
 // The look before the glass draws (first paint, and the permanent look without WebGL2).
 const fallback: Record<GlassMaterial, string> = {
-  clear: 'campus-glass-surface border text-foreground',
-  tinted: 'border shadow-xs',
+  // Text follows the glass's own tone once it draws, so it reads on any backdrop.
+  clear:
+    'border border-black/10 bg-white/70 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-neutral-900/70 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+  tinted: '',
 }
 
 const ease = 'ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none'

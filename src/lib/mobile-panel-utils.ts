@@ -7,7 +7,7 @@ export interface MobilePanelBounds {
 
 export function getMobilePanelBounds(viewportHeight: number): MobilePanelBounds {
   const height = Number.isFinite(viewportHeight) ? Math.max(1, viewportHeight) : 1
-  const min = Math.min(148, Math.max(132, Math.round(height * 0.2)))
+  const min = Math.min(128, Math.max(88, Math.round(height * 0.22)))
   return { min, max: Math.max(min, Math.round(height - 96)) }
 }
 

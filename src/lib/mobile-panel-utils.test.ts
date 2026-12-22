@@ -7,8 +7,8 @@ import {
 
 describe("mobile panel sizing", () => {
   it("enforces minimum and maximum heights at narrow mobile sizes", () => {
-    expect(getMobilePanelBounds(600)).toEqual({ min: 132, max: 504 })
-    expect(clampMobilePanelHeight(20, 600)).toBe(132)
+    expect(getMobilePanelBounds(600)).toEqual({ min: 128, max: 504 })
+    expect(clampMobilePanelHeight(20, 600)).toBe(128)
     expect(clampMobilePanelHeight(900, 600)).toBe(504)
   })
 

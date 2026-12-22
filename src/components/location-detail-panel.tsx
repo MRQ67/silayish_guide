@@ -252,7 +252,7 @@ export function LocationDetailPanel({
             <ShareLocationButton location={location} />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2 text-xs">
+          <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2 text-xs">
             <ReportProblemDialog
               locationId={location.id}
               locationName={location.name}

@@ -55,86 +55,29 @@ interface MapBoundsControllerProps {
   visibleLocations: Location[]
 }
 
-function MapResizeController() {
-  const map = useMap()
-
-  useEffect(() => {
-    const container = map.getContainer()
-    let rafId: number | null = null
-    let timeoutId: ReturnType<typeof setTimeout> | null = null
-
-    const scheduleInvalidate = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId)
-      rafId = requestAnimationFrame(() => {
-        map.invalidateSize({ animate: false, pan: false })
-        rafId = null
-      })
-      if (timeoutId !== null) clearTimeout(timeoutId)
-      timeoutId = setTimeout(() => {
-        map.invalidateSize({ animate: false, pan: false })
-        timeoutId = null
-      }, 220)
-    }
-
-    scheduleInvalidate()
-
-    const observer =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(scheduleInvalidate)
-        : null
-    observer?.observe(container)
-    if (container.parentElement) {
-      observer?.observe(container.parentElement)
-    }
-
-    window.addEventListener("resize", scheduleInvalidate)
-    window.addEventListener("orientationchange", scheduleInvalidate)
-    const vv = window.visualViewport
-    vv?.addEventListener("resize", scheduleInvalidate)
-
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener("resize", scheduleInvalidate)
-      window.removeEventListener("orientationchange", scheduleInvalidate)
-      vv?.removeEventListener("resize", scheduleInvalidate)
-      if (rafId !== null) cancelAnimationFrame(rafId)
-      if (timeoutId !== null) clearTimeout(timeoutId)
-    }
-  }, [map])
-
-  return null
-}
-
 function MapBoundsController({ visibleLocations }: MapBoundsControllerProps) {
   const map = useMap()
-  const previousIdsKeyRef = useRef<string | null>(null)
-  const visibleIdsKey = visibleLocations
-    .map((loc) => loc.id)
-    .sort()
-    .join("|")
+  const previousCountRef = useRef<number | null>(null)
 
   useEffect(() => {
-    // Only adjust bounds when the actual set of visible locations changes
-    if (previousIdsKeyRef.current === visibleIdsKey) {
-      return
-    }
-    previousIdsKeyRef.current = visibleIdsKey
-
+    // Only adjust bounds if the count changed or on initial display
     if (visibleLocations.length === 0) {
-      map.setView(DDU_CAMPUS_CENTER, 16)
+      if (previousCountRef.current !== 0) {
+        map.setView(DDU_CAMPUS_CENTER, 16)
+        previousCountRef.current = 0
+      }
       return
     }
 
     const bounds = calculateMapBounds(visibleLocations)
     if (bounds) {
-      const isMobile = typeof window !== "undefined" && window.innerWidth < 768
       map.fitBounds(bounds, {
-        paddingTopLeft: isMobile ? [28, 150] : [40, 40],
-        paddingBottomRight: isMobile ? [28, Math.round(window.innerHeight * 0.45)] : [40, 40],
+        padding: [40, 40],
         maxZoom: 18,
       })
     }
-  }, [map, visibleLocations, visibleIdsKey])
+    previousCountRef.current = visibleLocations.length
+  }, [map, visibleLocations])
 
   return null
 }
@@ -160,25 +103,21 @@ function MapSelectionController({
     if (!selectedLocation || isRoutingActive) return
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768
-    const topPadding = isMobile ? 156 : 50
-    const bottomPadding = isMobile ? Math.round(window.innerHeight * 0.52) : 50
+    const topPadding = isMobile ? 140 : 50
+    const bottomPadding = isMobile ? Math.round(window.innerHeight * 0.45) : 50
 
-    // 1. If location has its own outline, fit map to outline (auto-popup on desktop only)
+    // 1. If location has its own outline, fit map to outline and open popup
     if (selectedLocation.outline) {
       const bounds = calculateOutlineBounds(selectedLocation.outline)
       map.fitBounds(bounds, {
-        paddingTopLeft: [48, topPadding],
-        paddingBottomRight: [48, bottomPadding],
+        paddingTopLeft: [50, topPadding],
+        paddingBottomRight: [50, bottomPadding],
         maxZoom: 19,
         animate: true,
       })
-      if (!isMobile) {
-        const polygon = polygonRefs.current?.get(selectedLocation.id)
-        const labelPos = getOutlineLabelPosition(selectedLocation.outline)
-        polygon?.openPopup(labelPos)
-      } else {
-        map.closePopup()
-      }
+      const polygon = polygonRefs.current?.get(selectedLocation.id)
+      const labelPos = getOutlineLabelPosition(selectedLocation.outline)
+      polygon?.openPopup(labelPos)
       return
     }
 
@@ -190,23 +129,19 @@ function MapSelectionController({
       if (parent?.outline) {
         const bounds = calculateOutlineBounds(parent.outline)
         map.fitBounds(bounds, {
-          paddingTopLeft: [48, topPadding],
-          paddingBottomRight: [48, bottomPadding],
+          paddingTopLeft: [50, topPadding],
+          paddingBottomRight: [50, bottomPadding],
           maxZoom: 19,
           animate: true,
         })
-        if (!isMobile) {
-          const parentPolygon = polygonRefs.current?.get(parent.id)
-          const labelPos = getOutlineLabelPosition(parent.outline)
-          parentPolygon?.openPopup(labelPos)
-        } else {
-          map.closePopup()
-        }
+        const parentPolygon = polygonRefs.current?.get(parent.id)
+        const labelPos = getOutlineLabelPosition(parent.outline)
+        parentPolygon?.openPopup(labelPos)
         return
       }
     }
 
-    // 3. If location has a standalone pin marker, center in the visible area
+    // 3. If location has a standalone pin marker, center on it and open popup
     if (
       isValidCoordinate(selectedLocation.lat, selectedLocation.lng) &&
       selectedLocation.lat != null &&
@@ -216,22 +151,14 @@ function MapSelectionController({
         selectedLocation.lat,
         selectedLocation.lng,
       ]
+      map.setView(targetPos, Math.max(map.getZoom(), 17), { animate: true })
       if (isMobile) {
-        const zoom = Math.max(map.getZoom(), 17)
-        const targetPoint = map.project(targetPos, zoom)
-        // Offset downward so the pin sits centered in the upper visible map area
-        const visibleOffsetY = Math.round(window.innerHeight * 0.14)
-        const centerLatLng = map.unproject(
-          L.point(targetPoint.x, targetPoint.y + visibleOffsetY),
-          zoom
-        )
-        map.setView(centerLatLng, zoom, { animate: true })
-        map.closePopup()
-      } else {
-        map.setView(targetPos, Math.max(map.getZoom(), 17), { animate: true })
-        const marker = markerRefs.current?.get(selectedLocation.id)
-        marker?.openPopup()
+        map.panBy([0, -Math.round(window.innerHeight * 0.16)], {
+          animate: true,
+        })
       }
+      const marker = markerRefs.current?.get(selectedLocation.id)
+      marker?.openPopup()
     }
   }, [
     map,
@@ -457,7 +384,6 @@ export default function CampusMap({
           maxZoom={tileConfig.maxZoom}
         />
 
-        <MapResizeController />
         <MapBoundsController visibleLocations={allVisibleLocations} />
         <MapSelectionController
           selectedLocation={selectedLocation}

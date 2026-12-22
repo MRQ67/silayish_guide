@@ -55,10 +55,10 @@ const sizes: Record<GlassButtonSize, string> = {
 
 // The look before the glass draws (first paint, and the permanent look without WebGL2).
 const fallback: Record<GlassMaterial, string> = {
-  // Calm, consistent campus frosted glass surface.
+  // Text follows the glass's own tone once it draws, so it reads on any backdrop.
   clear:
-    'campus-glass-surface border text-foreground hover:bg-muted/80',
-  tinted: 'border shadow-xs',
+    'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+  tinted: '',
 }
 
 export function GlassButton({

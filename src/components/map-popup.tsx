@@ -2,9 +2,11 @@
 
 import type { Location } from "@/lib/types"
 import { CodeBadge } from "@/components/code-badge"
+import { ReportProblemDialog } from "@/components/report-problem-dialog"
+import { ShareLocationButton } from "@/components/share-location-button"
 import { useLanguage } from "@/components/language-provider"
-import { getLocalizedCategoryName, translations } from "@/lib/i18n"
-import type { Locale, TranslationDictionary } from "@/lib/i18n"
+import { translations } from "@/lib/i18n"
+import type { TranslationDictionary } from "@/lib/i18n"
 
 export interface MapPopupProps {
   location: Location
@@ -12,33 +14,27 @@ export interface MapPopupProps {
 }
 
 export function MapPopup({ location, className = "" }: MapPopupProps) {
-  let locale: Locale = "en"
   let t: TranslationDictionary = translations.en
   try {
     const langCtx = useLanguage()
-    locale = langCtx.locale
     t = langCtx.t
   } catch {
     // outside provider
   }
 
-  const categoryName = location.category
-    ? getLocalizedCategoryName(location.category.name, locale)
-    : null
-
   return (
     <div
       data-testid="map-popup"
-      className={`flex max-w-[14rem] flex-col gap-1.5 font-sans text-sm ${className}`}
+      className={`flex max-w-xs flex-col gap-2 p-1 font-sans text-sm ${className}`}
     >
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-1.5">
         <h4 className="font-semibold leading-tight text-foreground">
           {location.name}
         </h4>
         <CodeBadge code={location.code} />
       </div>
-      {categoryName && (
-        <p className="text-xs text-muted-foreground">{categoryName}</p>
+      {location.description && (
+        <p className="text-xs text-muted-foreground">{location.description}</p>
       )}
       {location.opening_hours && (
         <div className="text-[11px] text-muted-foreground">
@@ -46,6 +42,13 @@ export function MapPopup({ location, className = "" }: MapPopupProps) {
           {location.opening_hours}
         </div>
       )}
+      <div className="flex items-center justify-between gap-2 pt-1 border-t border-border/60">
+        <ShareLocationButton location={location} />
+        <ReportProblemDialog
+          locationId={location.id}
+          locationName={location.name}
+        />
+      </div>
     </div>
   )
 }

@@ -156,22 +156,21 @@ export function ReportProblemDialog({ locationId, locationName, className = "" }
 
               <GlassDialogFooter>
                 <GlassDialogClose type="button" disabled={isSubmitting} className="min-h-11">Cancel</GlassDialogClose>
-                <button
+                <GlassButton
                   ref={successButtonRef}
                   type="submit"
+                  size="sm"
+                  material="tinted"
                   disabled={isSubmitting || message.trim().length === 0}
-                  className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-11 border-primary bg-primary text-primary-foreground"
                 >
                   {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   <span>{isSubmitting ? "Submitting..." : "Submit report"}</span>
-                </button>
+                </GlassButton>
               </GlassDialogFooter>
             </form>
           )}
-          <GlassDialogClose
-            aria-label="Close dialog"
-            className="absolute top-3.5 right-3.5 h-9 w-9 p-0"
-          >
+          <GlassDialogClose aria-label="Close dialog" className="absolute top-3 right-3 size-9 p-0">
             <X className="size-4" />
           </GlassDialogClose>
         </GlassDialogContent>
