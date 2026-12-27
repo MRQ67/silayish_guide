@@ -185,7 +185,11 @@ function MapSelectionController({
       if (!isMobile) {
         const polygon = polygonRefs.current?.get(selectedLocation.id)
         const labelPos = getOutlineLabelPosition(selectedLocation.outline)
-        polygon?.openPopup(labelPos)
+        const openAfterMove = () => polygon?.openPopup(labelPos)
+        map.once("moveend", openAfterMove)
+        return () => {
+          map.off("moveend", openAfterMove)
+        }
       } else {
         map.closePopup()
       }
@@ -208,7 +212,11 @@ function MapSelectionController({
         if (!isMobile) {
           const parentPolygon = polygonRefs.current?.get(parent.id)
           const labelPos = getOutlineLabelPosition(parent.outline)
-          parentPolygon?.openPopup(labelPos)
+          const openAfterMove = () => parentPolygon?.openPopup(labelPos)
+          map.once("moveend", openAfterMove)
+          return () => {
+            map.off("moveend", openAfterMove)
+          }
         } else {
           map.closePopup()
         }
@@ -239,7 +247,11 @@ function MapSelectionController({
       } else {
         map.setView(targetPos, Math.max(map.getZoom(), 17), { animate: true })
         const marker = markerRefs.current?.get(selectedLocation.id)
-        marker?.openPopup()
+        const openAfterMove = () => marker?.openPopup()
+        map.once("moveend", openAfterMove)
+        return () => {
+          map.off("moveend", openAfterMove)
+        }
       }
     }
   }, [
@@ -568,7 +580,11 @@ export default function CampusMap({
                 },
               }}
             >
-              <Popup>
+              <Popup
+                maxWidth={240}
+                autoPanPaddingTopLeft={[16, 128]}
+                autoPanPaddingBottomRight={[16, 20]}
+              >
                 <MapPopup location={location} />
               </Popup>
             </Polygon>
@@ -604,7 +620,11 @@ export default function CampusMap({
                 click: () => onSelectLocation?.(marker.location),
               }}
             >
-              <Popup>
+              <Popup
+                maxWidth={240}
+                autoPanPaddingTopLeft={[16, 128]}
+                autoPanPaddingBottomRight={[16, 20]}
+              >
                 <MapPopup location={marker.location} />
               </Popup>
             </Marker>
@@ -645,7 +665,7 @@ export default function CampusMap({
                 ? "Street map"
                 : "Satellite view"
             }
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/95 p-0 text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-11 w-11 gap-0 items-center justify-center rounded-full border border-border bg-card/95 p-0 text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-[18px]"
           >
             {basemapMode === "satellite" ? (
               <MapIcon className="h-4 w-4 text-primary" aria-hidden="true" />

@@ -38,14 +38,11 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       title={locale === "en" ? "አማርኛ (Amharic)" : "English"}
       data-testid="language-toggle"
       size="sm"
-      material="clear"
+      material="tinted"
       pull={false}
-      className={`h-11 w-11 rounded-full bg-white/80 p-0 text-[#1a1a1a] shadow-md backdrop-blur-md dark:bg-white/20 dark:text-[#f5f5f0] ${className}`}
+      className={`h-11 w-11 gap-0 rounded-full border-0 bg-white/75 p-0 text-[#1a1a1a] shadow-md dark:bg-white/65 dark:text-[#1a1a1a] [&_svg]:size-5 ${className}`}
     >
       <Globe className="h-5 w-5" aria-hidden="true" />
-      <span className="sr-only" lang={locale === "en" ? "am" : "en"}>
-        {locale === "en" ? "አማ" : "EN"}
-      </span>
     </GlassButton>
   )
 }

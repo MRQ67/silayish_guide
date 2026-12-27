@@ -92,7 +92,7 @@ export function ReportProblemDialog({
               type="button"
               material="tinted"
               pull={false}
-              className="figma-olive-btn flex h-14 w-full items-center justify-center gap-3 rounded-full border-0 px-6 text-[15px] font-medium text-white"
+              className="figma-olive-btn flex h-14 w-full items-center justify-center gap-3 rounded-full border-0 px-6 text-[15px] font-medium text-white [&_svg]:size-5"
               aria-expanded={isOpen}
             >
               <Flag className="h-5 w-5 text-white" aria-hidden="true" />

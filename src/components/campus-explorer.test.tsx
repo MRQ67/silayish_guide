@@ -258,7 +258,7 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
     expect(screen.getByText("No saved places yet")).toBeDefined()
   })
 
-  it("resizes the mobile panel continuously from the handle and preserves the released height", () => {
+  it("resizes continuously while dragging the handle and settles to a discrete snap on release", () => {
     Object.defineProperty(window, "innerHeight", {
       configurable: true,
       value: 600,
@@ -290,7 +290,7 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
       clientY: 270,
     })
     expect(directory.style.getPropertyValue("--mobile-panel-height")).toBe(
-      "450px"
+      "426px"
     )
 
     fireEvent.pointerUp(handle, {
@@ -298,14 +298,9 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
       pointerType: "touch",
       clientY: 270,
     })
-    expect(directory.style.getPropertyValue("--mobile-panel-height")).toBe(
-      "450px"
-    )
-
-    fireEvent.click(handle)
-    expect(directory.style.getPropertyValue("--mobile-panel-height")).toBe(
-      "450px"
-    )
+    // Release settles cleanly onto one of the 3 exact snap positions (no stuck inline px height)
+    expect(directory.style.getPropertyValue("--mobile-panel-height")).toBe("")
+    expect(handle.getAttribute("aria-valuetext")).toBe("Panel full")
     expect(directory.className).toContain("md:h-full")
     expect(screen.getByTestId("bottom-sheet-handle-container").className).toContain(
       "md:hidden"

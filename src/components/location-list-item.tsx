@@ -49,12 +49,12 @@ export function LocationListItem({
   const iconCircleClass = getFigmaIconCircleClass(location.category?.name)
 
   const content = (
-    <div className="flex w-full items-center justify-between gap-3 text-left">
-      <div className="flex min-w-0 items-center gap-3.5">
+    <div className="flex w-full items-center justify-between gap-2 sm:gap-3 text-left">
+      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
         {/* Figma 48px-52px circular category badge */}
         <div
           className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105",
+            "flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105",
             iconCircleClass
           )}
         >
@@ -118,7 +118,7 @@ export function LocationListItem({
         onClick={() => onClick(location)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "figma-card-pill group flex min-h-[78px] w-full cursor-pointer items-center justify-between rounded-[36px] px-4 py-3 font-sans text-card-foreground transition-all hover:brightness-[0.98] dark:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "figma-card-pill group flex min-h-[76px] w-full cursor-pointer items-center justify-between rounded-[36px] px-3.5 sm:px-4 py-3 font-sans text-card-foreground transition-all hover:brightness-[0.98] dark:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
@@ -132,7 +132,7 @@ export function LocationListItem({
       id={`location-item-${location.id}`}
       data-testid="location-list-item"
       className={cn(
-        "figma-card-pill flex min-h-[78px] w-full items-center justify-between rounded-[36px] px-4 py-3 font-sans text-card-foreground",
+        "figma-card-pill flex min-h-[76px] w-full items-center justify-between rounded-[36px] px-3.5 sm:px-4 py-3 font-sans text-card-foreground",
         className
       )}
     >

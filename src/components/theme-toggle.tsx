@@ -37,14 +37,14 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       title={isDark ? "Light mode" : "Dark mode"}
       data-testid="theme-toggle"
       size="md"
-      material="clear"
+      material="tinted"
       pull={false}
-      className={`h-11 w-11 rounded-full bg-white/80 p-0 text-[#1a1a1a] shadow-md backdrop-blur-md dark:bg-white/20 dark:text-[#f5f5f0] ${className}`}
+      className={`h-11 w-11 gap-0 rounded-full border-0 bg-white/75 p-0 text-[#1a1a1a] shadow-md dark:bg-white/65 dark:text-[#1a1a1a] [&_svg]:size-5 ${className}`}
     >
       {isDark ? (
-        <Sun className="h-5 w-5 transition-transform hover:rotate-45" />
+        <Sun className="h-5 w-5 transition-transform hover:rotate-45" aria-hidden="true" />
       ) : (
-        <Moon className="h-5 w-5 transition-transform hover:-rotate-12" />
+        <Moon className="h-5 w-5 transition-transform hover:-rotate-12" aria-hidden="true" />
       )}
     </GlassButton>
   )

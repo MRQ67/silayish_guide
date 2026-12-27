@@ -73,7 +73,9 @@ export function LocationDetailPanel({
   }, [compact])
 
   useEffect(() => {
-    if (!initialCompactRef.current) backButtonRef.current?.focus()
+    if (!initialCompactRef.current) {
+      backButtonRef.current?.focus({ preventScroll: true })
+    }
   }, [location.id])
 
   useEffect(() => {
@@ -107,15 +109,15 @@ export function LocationDetailPanel({
     <div
       data-testid="location-detail-panel"
       className={cn(
-        "flex flex-1 flex-col font-sans",
+        "flex min-h-0 flex-1 flex-col font-sans",
         !compact &&
-          "figma-glass-surface rounded-[32px] p-5 overflow-y-auto overscroll-contain",
-        compact && "px-2 py-0.5",
+          "figma-glass-surface figma-scroll-area rounded-[32px] p-4 sm:p-5 overflow-y-auto overscroll-contain touch-pan-y",
+        compact && "px-2 py-0.5 overflow-hidden",
         className
       )}
     >
       {/* Figma Header Row: [ ← ]   Title / Category   [ B-045 ] */}
-      <div className="flex items-center justify-between gap-3">
+      <div className={cn("flex shrink-0 items-center justify-between gap-2.5 sm:gap-3", !compact && "pb-5")}>
         <GlassButton
           ref={backButtonRef}
           type="button"
@@ -124,7 +126,7 @@ export function LocationDetailPanel({
           aria-label={t.backToAll}
           material="tinted"
           pull={false}
-          className="figma-olive-circle flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-0 p-0 text-[#1a1a1a]"
+          className="figma-olive-circle flex h-11 w-11 shrink-0 gap-0 items-center justify-center rounded-full border-0 p-0 text-[#1a1a1a] [&_svg]:size-5"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </GlassButton>
@@ -146,9 +148,12 @@ export function LocationDetailPanel({
       </div>
 
       {compact ? null : (
-        <>
-          {/* Two side-by-side tall green-glass action buttons (Check Route + Share) */}
-          <div className="mt-5 flex items-stretch gap-3">
+        <div
+          data-testid="detail-scroll-body"
+          className="flex flex-1 flex-col"
+        >
+          {/* Two side-by-side equal-width tall green-glass action buttons (Check Route + Share) */}
+          <div className="flex shrink-0 items-stretch gap-3">
             {onStartDirections && (
               <GlassButton
                 type="button"
@@ -158,12 +163,12 @@ export function LocationDetailPanel({
                 material="tinted"
                 pull={false}
                 className={cn(
-                  "figma-green-btn flex min-h-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-[32px] border-0 px-4 py-3 text-[15px] font-medium text-white",
+                  "figma-green-btn flex min-h-[70px] flex-1 basis-0 min-w-0 flex-col items-center justify-center gap-1.5 rounded-[32px] border-0 px-3 py-3 text-[14px] sm:text-[15px] font-medium text-white [&_svg]:size-5",
                   isRoutingActive && "ring-2 ring-white/70"
                 )}
               >
                 <Route className="h-5 w-5 text-white" aria-hidden="true" />
-                <span data-testid="featured-directions-button">
+                <span data-testid="featured-directions-button" className="whitespace-normal text-center text-[13px] sm:text-[14px] leading-tight">
                   {isRoutingActive ? t.stopDirections : t.getDirections}
                 </span>
               </GlassButton>
@@ -293,7 +298,7 @@ export function LocationDetailPanel({
           {/* Bottom stacked olive-gold pill buttons (Report a problem + Open in Google Maps) */}
           <div
             className={cn(
-              "mt-auto flex flex-col gap-3 pt-6",
+              "mt-auto flex shrink-0 flex-col gap-3 pt-6 pb-0.5",
               hideBottomActions && "hidden md:flex"
             )}
           >
@@ -307,7 +312,7 @@ export function LocationDetailPanel({
                 asChild
                 material="tinted"
                 pull={false}
-                className="figma-olive-btn flex h-14 w-full items-center justify-center gap-3 rounded-full border-0 px-6 text-[15px] font-medium text-white"
+                className="figma-olive-btn flex h-14 w-full items-center justify-center gap-3 rounded-full border-0 px-6 text-[15px] font-medium text-white [&_svg]:size-5"
               >
                 <a
                   href={googleMapsDirectionsUrl}
@@ -323,7 +328,7 @@ export function LocationDetailPanel({
               </GlassButton>
             )}
           </div>
-        </>
+        </div>
       )}
     </div>
   )

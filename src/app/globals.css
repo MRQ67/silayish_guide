@@ -202,6 +202,37 @@
 }
 
 /* Figma DDU Asgobñi frosted glass helpers */
+.figma-map-top-blur {
+  background: linear-gradient(
+    180deg,
+    rgb(0 0 0 / 20%) 0%,
+    rgb(0 0 0 / 8%) 55%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+
+.figma-scroll-area {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 22%, transparent) transparent;
+}
+
+.figma-scroll-area::-webkit-scrollbar {
+  width: 5px;
+}
+
+.figma-scroll-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.figma-scroll-area::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+  border-radius: 9999px;
+}
+
 .figma-logo-text {
   font-family: var(--font-logo), Georgia, serif;
   color: #ffffff;
@@ -222,8 +253,8 @@
     rgb(255 255 255 / 76%) 0%,
     rgb(245 247 241 / 66%) 100%
   );
-  backdrop-filter: blur(18px) saturate(1.25);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
   box-shadow:
     0 8px 32px rgb(0 0 0 / 12%),
     0 0 0 0.5px rgb(219 219 219 / 90%),
@@ -242,22 +273,24 @@
     inset 0 1px 0 rgb(255 255 255 / 10%);
 }
 
-.figma-mobile-sheet {
-  background: rgb(232 237 223 / 82%);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
-  box-shadow:
-    0 12px 40px rgb(0 0 0 / 22%),
-    0 0 0 0.5px rgb(255 255 255 / 55%),
-    inset 0 1px 0 rgb(255 255 255 / 60%);
-}
+@media (max-width: 767px) {
+  .figma-mobile-sheet {
+    background: rgb(232 237 223 / 82%);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.3);
+    box-shadow:
+      0 12px 40px rgb(0 0 0 / 22%),
+      0 0 0 0.5px rgb(255 255 255 / 55%),
+      inset 0 1px 0 rgb(255 255 255 / 60%);
+  }
 
-.dark .figma-mobile-sheet {
-  background: rgb(32 32 32 / 86%);
-  box-shadow:
-    0 12px 40px rgb(0 0 0 / 42%),
-    0 0 0 0.5px rgb(255 255 255 / 16%),
-    inset 0 1px 0 rgb(255 255 255 / 12%);
+  .dark .figma-mobile-sheet {
+    background: rgb(32 32 32 / 86%);
+    box-shadow:
+      0 12px 40px rgb(0 0 0 / 42%),
+      0 0 0 0.5px rgb(255 255 255 / 16%),
+      inset 0 1px 0 rgb(255 255 255 / 12%);
+  }
 }
 
 .figma-card-pill {
@@ -283,8 +316,8 @@
     0 6px 18px rgb(12 99 0 / 20%),
     inset 0 1px 0 rgb(255 255 255 / 28%),
     0 0 0 0.5px rgb(12 99 0 / 40%);
-  backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
 }
 
 .figma-green-btn:hover {
@@ -298,8 +331,8 @@
     0 6px 18px rgb(0 0 0 / 16%),
     inset 0 1px 0 rgb(255 255 255 / 26%),
     0 0 0 0.5px rgb(135 119 0 / 45%);
-  backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
 }
 
 .figma-olive-btn:hover {
@@ -340,8 +373,8 @@
     0 4px 12px rgb(0 0 0 / 8%),
     inset 0 1px 0 rgb(255 255 255 / 55%),
     0 0 0 0.5px rgb(12 99 0 / 22%);
-  backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .dark .figma-chip-green {
@@ -411,8 +444,8 @@ h1, h2, h3, .font-heading {
   border-color: color-mix(in srgb, var(--foreground) 10%, transparent) !important;
   background: color-mix(in srgb, var(--card) 94%, transparent) !important;
   color: var(--foreground) !important;
-  backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
 }
 
 .leaflet-control-zoom a:hover {
@@ -430,8 +463,8 @@ h1, h2, h3, .font-heading {
   background-color: color-mix(in srgb, var(--card) 94%, transparent);
   color: var(--card-foreground);
   border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
-  backdrop-filter: blur(12px) saturate(1.15);
   -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
   box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
 }
 
@@ -441,8 +474,14 @@ h1, h2, h3, .font-heading {
 }
 
 .leaflet-bottom.leaflet-right {
-  right: 7.5rem;
+  right: 4.5rem;
   bottom: 0.5rem;
+}
+
+@media (min-width: 1024px) {
+  .leaflet-bottom.leaflet-right {
+    right: 7.5rem;
+  }
 }
 
 @media (max-width: 767px) {

@@ -90,7 +90,7 @@ export function ShareLocationButton({
         aria-label={`Share link for ${location.name}`}
         material="tinted"
         pull={false}
-        className={`figma-green-btn flex min-h-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-[32px] border-0 px-4 py-3 text-[15px] font-medium text-white ${className}`}
+        className={`figma-green-btn flex min-h-[70px] flex-1 basis-0 min-w-0 flex-col items-center justify-center gap-1.5 rounded-[32px] border-0 px-3 py-3 text-[14px] sm:text-[15px] font-medium text-white [&_svg]:size-5 ${className}`}
       >
         {copied ? (
           <>

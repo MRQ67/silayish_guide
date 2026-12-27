@@ -49,6 +49,7 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import {
   clampMobilePanelHeight,
   getNearestSheetSnap,
+  resolveSheetSnapOnRelease,
   type SheetSnap,
 } from "@/lib/mobile-panel-utils"
 
@@ -118,6 +119,9 @@ export function CampusExplorer({
     pointerId: number
     startY: number
     startHeight: number
+    lastY: number
+    lastTime: number
+    velocityPxPerMs: number
   } | null>(null)
   const [, setShowFullDetails] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
@@ -363,11 +367,14 @@ export function CampusExplorer({
   const handlePanelPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.preventDefault()
     const measuredHeight = panelRef.current?.getBoundingClientRect().height
-    const startHeight = measuredHeight || window.innerHeight * 0.5
+    const startHeight = measuredHeight || window.innerHeight * 0.46
     panelPointerRef.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
       startHeight,
+      lastY: event.clientY,
+      lastTime: performance.now(),
+      velocityPxPerMs: 0,
     }
     if (typeof event.currentTarget.setPointerCapture === "function") {
       event.currentTarget.setPointerCapture(event.pointerId)
@@ -379,6 +386,14 @@ export function CampusExplorer({
     const drag = panelPointerRef.current
     if (!drag || drag.pointerId !== event.pointerId) return
     event.preventDefault()
+    const now = performance.now()
+    const dt = now - drag.lastTime
+    if (dt > 0) {
+      // Positive velocity means dragging UP (increasing sheet height)
+      drag.velocityPxPerMs = (drag.lastY - event.clientY) / dt
+      drag.lastY = event.clientY
+      drag.lastTime = now
+    }
     const height = clampMobilePanelHeight(
       drag.startHeight + drag.startY - event.clientY,
       window.innerHeight
@@ -389,9 +404,23 @@ export function CampusExplorer({
     setPanelHeight(height)
   }
 
-  const finishPanelPointer = () => {
+  const finishPanelPointer = (event?: React.PointerEvent<HTMLDivElement>) => {
+    const drag = panelPointerRef.current
     panelPointerRef.current = null
     setIsPanelDragging(false)
+    if (!drag) return
+    const clientY = event ? event.clientY : drag.lastY
+    const currentHeight = clampMobilePanelHeight(
+      drag.startHeight + drag.startY - clientY,
+      window.innerHeight
+    )
+    const targetSnap = resolveSheetSnapOnRelease(
+      currentHeight,
+      window.innerHeight,
+      drag.velocityPxPerMs,
+      currentHeight - drag.startHeight
+    )
+    setPanelSnap(targetSnap)
   }
 
   const handlePanelKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -589,7 +618,7 @@ export function CampusExplorer({
         title={searchQuery ? t.clearSearch : t.clearFilters}
         material="tinted"
         pull={false}
-        className="figma-olive-circle flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 p-0 text-[#1a1a1a]"
+        className="figma-olive-circle flex h-12 w-12 shrink-0 gap-0 items-center justify-center rounded-full border-0 p-0 text-[#1a1a1a] [&_svg]:size-5"
       >
         <X className="h-5 w-5" aria-hidden="true" />
       </GlassButton>
@@ -874,8 +903,12 @@ export function CampusExplorer({
       {/* Satellite Map Canvas — Sweeping curved right edge on desktop matching Figma */}
       <section
         aria-label="Campus Map"
-        className="absolute inset-0 z-0 isolate h-full w-full md:relative md:order-1 md:h-full md:flex-1 md:overflow-hidden md:rounded-r-[72px] lg:rounded-r-[112px] xl:rounded-r-[148px] md:shadow-lg"
+        className="absolute inset-0 z-0 isolate h-full w-full md:relative md:order-1 md:h-full md:flex-1 md:overflow-hidden md:rounded-r-[72px] lg:rounded-r-[112px] xl:rounded-r-[148px]"
       >
+        <div
+          aria-hidden="true"
+          className="figma-map-top-blur pointer-events-none absolute inset-x-0 top-0 z-[390] h-[112px] md:h-[145px]"
+        />
         <CampusMap
           locations={filteredLocations}
           allLocations={initialLocations}
@@ -932,10 +965,10 @@ export function CampusExplorer({
             onPointerMove={updatePanelFromPointer}
             onPointerUp={(event) => {
               updatePanelFromPointer(event)
-              finishPanelPointer()
+              finishPanelPointer(event)
             }}
-            onPointerCancel={finishPanelPointer}
-            onLostPointerCapture={finishPanelPointer}
+            onPointerCancel={(event) => finishPanelPointer(event)}
+            onLostPointerCapture={() => finishPanelPointer()}
             onKeyDown={handlePanelKeyDown}
             className="group flex h-7 w-full touch-none cursor-ns-resize items-center justify-center outline-none"
           >
@@ -959,11 +992,18 @@ export function CampusExplorer({
         {/* Panel Body */}
         <div
           className={cn(
-            "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3.5 pb-3.5 md:px-0 md:pb-0",
+            "flex min-h-0 flex-1 flex-col gap-3 px-3.5 pb-3.5 md:px-0 md:pb-0",
+            selectedLocation
+              ? "overflow-hidden"
+              : "figma-scroll-area overflow-y-auto overscroll-contain touch-pan-y",
             panelSnap === "peek" && !selectedLocation && "hidden md:flex"
           )}
         >
-          {RouteStatusBanner}
+          {RouteStatusBanner && (
+            <div className={cn(selectedLocation && "max-h-[42%] overflow-y-auto shrink-0 figma-scroll-area")}>
+              {RouteStatusBanner}
+            </div>
+          )}
 
           {activeTab === "services" ? (
             <div id="panel-services" role="tabpanel" aria-labelledby="tab-services" className="flex flex-1 flex-col gap-3">
@@ -977,9 +1017,9 @@ export function CampusExplorer({
               />
             </div>
           ) : activeTab === "saved" ? (
-            <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" className="flex flex-1 flex-col gap-3">
+            <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" className="flex min-h-0 flex-1 flex-col gap-3">
               {selectedLocation ? (
-                <div data-testid="featured-location-card" className="flex flex-1 flex-col">
+                <div data-testid="featured-location-card" className="flex min-h-0 flex-1 flex-col">
                   <LocationDetailPanel
                     location={selectedLocation}
                     allLocations={initialLocations}
@@ -1014,7 +1054,7 @@ export function CampusExplorer({
               )}
             </div>
           ) : selectedLocation ? (
-            <div data-testid="featured-location-card" className="flex flex-1 flex-col">
+            <div data-testid="featured-location-card" className="flex min-h-0 flex-1 flex-col">
               <LocationDetailPanel
                 location={selectedLocation}
                 allLocations={initialLocations}
