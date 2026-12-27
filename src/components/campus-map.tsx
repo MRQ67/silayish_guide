@@ -52,6 +52,27 @@ import { cn } from "@/lib/utils"
 
 fixLeafletDefaultIcon()
 
+const POPUP_AUTO_PAN_TOP_LEFT: L.PointTuple = [16, 128]
+const POPUP_AUTO_PAN_BOTTOM_RIGHT: L.PointTuple = [16, 20]
+
+interface MapWithInternalPopup extends L.Map {
+  _popup?: (L.Popup & { _source?: L.Layer }) | null
+}
+
+function isMapAlive(map: L.Map): boolean {
+  const container = map.getContainer?.()
+  if (!container || !container.isConnected) return false
+  const size = map.getSize?.()
+  return Boolean(size && size.x > 0 && size.y > 0)
+}
+
+function closeOtherPopups(map: L.Map, keepSource?: L.Layer | null) {
+  const current = (map as MapWithInternalPopup)._popup
+  if (!current) return
+  if (keepSource && current._source === keepSource) return
+  map.closePopup(current)
+}
+
 function escapeHtml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -168,6 +189,50 @@ function MapSelectionController({
 
   useEffect(() => {
     if (!selectedLocation || isRoutingActive) return
+    if (!isMapAlive(map)) return
+
+    let cancelled = false
+    let rafId: number | null = null
+    let moveEndHandler: (() => void) | null = null
+
+    const scheduleOpenPopup = (
+      getLayer: () => L.Layer | undefined,
+      latlng?: L.LatLngExpression
+    ) => {
+      const openSafely = () => {
+        if (cancelled || !isMapAlive(map)) return
+        const layer = getLayer()
+        if (!layer || !map.hasLayer(layer)) return
+        if (typeof (layer as L.Layer & { openPopup?: (ll?: L.LatLngExpression) => void }).openPopup !== "function") {
+          return
+        }
+        ;(layer as L.Layer & { openPopup: (ll?: L.LatLngExpression) => void }).openPopup(latlng)
+      }
+
+      moveEndHandler = () => {
+        moveEndHandler = null
+        // Defer out of Leaflet's synchronous moveend (e.g. triggered by _panAnim.stop())
+        // so opening the new popup never re-entrantly removes another popup mid-_adjustPan().
+        if (rafId !== null) cancelAnimationFrame(rafId)
+        rafId = requestAnimationFrame(() => {
+          rafId = null
+          openSafely()
+        })
+      }
+      map.once("moveend", moveEndHandler)
+    }
+
+    const cleanup = () => {
+      cancelled = true
+      if (moveEndHandler) {
+        map.off("moveend", moveEndHandler)
+        moveEndHandler = null
+      }
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+    }
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768
     const topPadding = isMobile ? 156 : 50
@@ -175,25 +240,22 @@ function MapSelectionController({
 
     // 1. If location has its own outline, fit map to outline (auto-popup on desktop only)
     if (selectedLocation.outline) {
+      const targetId = selectedLocation.id
+      const targetLayer = polygonRefs.current?.get(targetId)
+      closeOtherPopups(map, isMobile ? null : targetLayer)
+
       const bounds = calculateOutlineBounds(selectedLocation.outline)
+      if (!isMobile) {
+        const labelPos = getOutlineLabelPosition(selectedLocation.outline)
+        scheduleOpenPopup(() => polygonRefs.current?.get(targetId), labelPos)
+      }
       map.fitBounds(bounds, {
         paddingTopLeft: [48, topPadding],
         paddingBottomRight: [48, bottomPadding],
         maxZoom: 19,
         animate: true,
       })
-      if (!isMobile) {
-        const polygon = polygonRefs.current?.get(selectedLocation.id)
-        const labelPos = getOutlineLabelPosition(selectedLocation.outline)
-        const openAfterMove = () => polygon?.openPopup(labelPos)
-        map.once("moveend", openAfterMove)
-        return () => {
-          map.off("moveend", openAfterMove)
-        }
-      } else {
-        map.closePopup()
-      }
-      return
+      return cleanup
     }
 
     // 2. If location has a parent that has an outline, fit to parent's outline
@@ -202,25 +264,22 @@ function MapSelectionController({
         (l) => l.id === selectedLocation.parent_id
       )
       if (parent?.outline) {
+        const parentId = parent.id
+        const targetLayer = polygonRefs.current?.get(parentId)
+        closeOtherPopups(map, isMobile ? null : targetLayer)
+
         const bounds = calculateOutlineBounds(parent.outline)
+        if (!isMobile) {
+          const labelPos = getOutlineLabelPosition(parent.outline)
+          scheduleOpenPopup(() => polygonRefs.current?.get(parentId), labelPos)
+        }
         map.fitBounds(bounds, {
           paddingTopLeft: [48, topPadding],
           paddingBottomRight: [48, bottomPadding],
           maxZoom: 19,
           animate: true,
         })
-        if (!isMobile) {
-          const parentPolygon = polygonRefs.current?.get(parent.id)
-          const labelPos = getOutlineLabelPosition(parent.outline)
-          const openAfterMove = () => parentPolygon?.openPopup(labelPos)
-          map.once("moveend", openAfterMove)
-          return () => {
-            map.off("moveend", openAfterMove)
-          }
-        } else {
-          map.closePopup()
-        }
-        return
+        return cleanup
       }
     }
 
@@ -230,6 +289,10 @@ function MapSelectionController({
       selectedLocation.lat != null &&
       selectedLocation.lng != null
     ) {
+      const targetId = selectedLocation.id
+      const targetLayer = markerRefs.current?.get(targetId)
+      closeOtherPopups(map, isMobile ? null : targetLayer)
+
       const targetPos: [number, number] = [
         selectedLocation.lat,
         selectedLocation.lng,
@@ -243,17 +306,14 @@ function MapSelectionController({
           zoom
         )
         map.setView(centerLatLng, zoom, { animate: true })
-        map.closePopup()
       } else {
+        scheduleOpenPopup(() => markerRefs.current?.get(targetId))
         map.setView(targetPos, Math.max(map.getZoom(), 17), { animate: true })
-        const marker = markerRefs.current?.get(selectedLocation.id)
-        const openAfterMove = () => marker?.openPopup()
-        map.once("moveend", openAfterMove)
-        return () => {
-          map.off("moveend", openAfterMove)
-        }
       }
+      return cleanup
     }
+
+    return cleanup
   }, [
     map,
     selectedLocation,
@@ -582,8 +642,8 @@ export default function CampusMap({
             >
               <Popup
                 maxWidth={240}
-                autoPanPaddingTopLeft={[16, 128]}
-                autoPanPaddingBottomRight={[16, 20]}
+                autoPanPaddingTopLeft={POPUP_AUTO_PAN_TOP_LEFT}
+                autoPanPaddingBottomRight={POPUP_AUTO_PAN_BOTTOM_RIGHT}
               >
                 <MapPopup location={location} />
               </Popup>
@@ -622,8 +682,8 @@ export default function CampusMap({
             >
               <Popup
                 maxWidth={240}
-                autoPanPaddingTopLeft={[16, 128]}
-                autoPanPaddingBottomRight={[16, 20]}
+                autoPanPaddingTopLeft={POPUP_AUTO_PAN_TOP_LEFT}
+                autoPanPaddingBottomRight={POPUP_AUTO_PAN_BOTTOM_RIGHT}
               >
                 <MapPopup location={marker.location} />
               </Popup>
