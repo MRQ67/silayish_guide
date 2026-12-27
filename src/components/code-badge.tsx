@@ -17,7 +17,7 @@ export function CodeBadge({ code, className }: CodeBadgeProps) {
     <span
       data-testid="code-badge"
       className={cn(
-        "font-stencil inline-flex shrink-0 items-center rounded-md border border-amber/35 bg-amber-muted px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-amber-foreground",
+        "figma-code-badge font-stencil inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider leading-tight",
         className
       )}
     >

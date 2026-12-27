@@ -18,9 +18,15 @@ export interface ReportProblemDialogProps {
   locationId: string
   locationName: string
   className?: string
+  variant?: "default" | "figma"
 }
 
-export function ReportProblemDialog({ locationId, locationName, className = "" }: ReportProblemDialogProps) {
+export function ReportProblemDialog({
+  locationId,
+  locationName,
+  className = "",
+  variant = "default",
+}: ReportProblemDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [message, setMessage] = useState("")
   const [honeypot, setHoneypot] = useState("")
@@ -81,17 +87,30 @@ export function ReportProblemDialog({ locationId, locationName, className = "" }
     <div className={className}>
       <GlassDialog open={isOpen} onOpenChange={handleOpenChange}>
         <GlassDialogTrigger asChild onClick={(event) => event.stopPropagation()}>
-          <GlassButton
-            type="button"
-            size="sm"
-            material="clear"
-            pull={false}
-            className="min-h-11 rounded-md px-2 text-xs text-muted-foreground"
-            aria-expanded={isOpen}
-          >
-            <Flag className="h-3 w-3" aria-hidden="true" />
-            <span>Report a problem</span>
-          </GlassButton>
+          {variant === "figma" ? (
+            <GlassButton
+              type="button"
+              material="tinted"
+              pull={false}
+              className="figma-olive-btn flex h-14 w-full items-center justify-center gap-3 rounded-full border-0 px-6 text-[15px] font-medium text-white"
+              aria-expanded={isOpen}
+            >
+              <Flag className="h-5 w-5 text-white" aria-hidden="true" />
+              <span>Report a problem</span>
+            </GlassButton>
+          ) : (
+            <GlassButton
+              type="button"
+              size="sm"
+              material="clear"
+              pull={false}
+              className="min-h-11 rounded-md px-2 text-xs text-muted-foreground"
+              aria-expanded={isOpen}
+            >
+              <Flag className="h-3 w-3" aria-hidden="true" />
+              <span>Report a problem</span>
+            </GlassButton>
+          )}
         </GlassDialogTrigger>
 
         <GlassDialogContent className="w-[min(28rem,calc(100vw-2rem))]">

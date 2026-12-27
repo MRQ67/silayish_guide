@@ -11,17 +11,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import {
-  ArrowUpDown,
   Bookmark,
-  Compass,
-  Layers,
+  Filter,
   MapPin,
   Mic,
-  SlidersHorizontal,
+  Search,
   Sparkles,
   X,
 } from "lucide-react"
-import Link from "next/link"
+import { BrandLogo } from "@/components/brand-logo"
 
 import type {
   Category,
@@ -38,19 +36,14 @@ import { calculatePedestrianRoute, calculateRouteFromGps, type RouteResult } fro
 import { useBookmarks } from "@/lib/use-bookmarks"
 import { LocationListItem } from "@/components/location-list-item"
 import { LocationDetailPanel } from "@/components/location-detail-panel"
-import { FeaturedLocationCard } from "@/components/featured-location-card"
 import { ServicesList } from "@/components/services-list"
-import { CategoryIcon } from "@/components/category-icon"
 import { useLanguage } from "@/components/language-provider"
 import { getLocalizedCategoryName, translations } from "@/lib/i18n"
 import type { Locale, TranslationDictionary } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { GlassButton } from "@/components/liquid-glass/glass-button"
-import { GlassLens } from "@/components/liquid-glass/glass-lens"
-import { GlassSearch, type GlassSearchLayer } from "@/components/liquid-glass/glass-search"
 import { GlassSelect } from "@/components/liquid-glass/glass-select"
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox"
-import { resolveCategoryStyle } from "@/lib/category-style"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ThemeToggle } from "@/components/theme-toggle"
 import {
@@ -126,7 +119,7 @@ export function CampusExplorer({
     startY: number
     startHeight: number
   } | null>(null)
-  const [showFullDetails, setShowFullDetails] = useState(false)
+  const [, setShowFullDetails] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     null
@@ -212,32 +205,7 @@ export function CampusExplorer({
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name))
   }, [initialCategories, initialLocations])
 
-  const searchLayers = useMemo<GlassSearchLayer[]>(() => [{
-    value: "campus-locations",
-    label: t.placesTab,
-    icon: <MapPin aria-hidden="true" />,
-    items: initialLocations.map((location) => ({
-      value: location.id,
-      label: location.name,
-      description: location.category
-        ? getLocalizedCategoryName(location.category.name, locale)
-        : location.type,
-      keywords: [location.code ?? "", location.type].filter(Boolean),
-      icon: <MapPin aria-hidden="true" />,
-    })),
-  }], [initialLocations, locale, t.placesTab])
-
-  // Compute location count per category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = {}
-    for (const loc of initialLocations) {
-      const catId = loc.category_id || loc.category?.id
-      if (catId) {
-        counts[catId] = (counts[catId] || 0) + 1
-      }
-    }
-    return counts
-  }, [initialLocations])
+  // Category chip filtering and search are derived below.
 
   // Filter locations by selected category and search query
   const filteredLocations = useMemo(() => {
@@ -429,16 +397,13 @@ export function CampusExplorer({
   const handlePanelKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return
     event.preventDefault()
-    const currentHeight =
-      panelRef.current?.getBoundingClientRect().height || window.innerHeight * 0.5
-    const nextHeight = clampMobilePanelHeight(
-      currentHeight + (event.key === "ArrowUp" ? 24 : -24),
-      window.innerHeight
-    )
-    const snap = getNearestSheetSnap(nextHeight, window.innerHeight)
-    sheetSnapRef.current = snap
-    setSheetSnap(snap)
-    setPanelHeight(nextHeight)
+    const order: SheetSnap[] = ["peek", "half", "full"]
+    const currentIndex = order.indexOf(panelSnap)
+    const nextIndex =
+      event.key === "ArrowUp"
+        ? Math.min(order.length - 1, currentIndex + 1)
+        : Math.max(0, currentIndex - 1)
+    setPanelSnap(order[nextIndex])
   }
 
   useEffect(
@@ -576,319 +541,340 @@ export function CampusExplorer({
     }
   }
 
-  // Filter Bar Header (Search Box + Sliders + Category Pills)
-  const FilterHeaderContent = (
-    <div className="flex flex-col gap-2.5 w-full">
-      <div className={cn("flex min-w-0 items-center justify-between gap-2 px-1", panelSnap === "peek" && "hidden md:flex")}>
-        <Link
-          href="/"
-          className="flex min-w-0 items-center gap-2 rounded-md text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  // Figma Search Bar Row: Glass Search Pill (Search + Mic) + Olive-Gold circular X button
+  const SearchBarRow = (
+    <div className="flex w-full min-w-0 items-center gap-2.5">
+      <div className="figma-glass-surface flex h-12 sm:h-14 min-w-0 flex-1 items-center gap-2 rounded-full px-4">
+        <Search className="h-4 w-4 shrink-0 text-foreground/80" aria-hidden="true" />
+        <input
+          type="search"
+          role="combobox"
+          aria-expanded={Boolean(searchQuery.trim() && displayLocations.length > 0)}
+          aria-controls="campus-search-results"
+          aria-label={t.searchPlaceholder}
+          placeholder={t.searchPlaceholder}
+          value={searchQuery}
+          onChange={(e) => {
+            setSearchQuery(e.target.value)
+            if (activeTab !== "locations") setActiveTab("locations")
+          }}
+          className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-foreground outline-none placeholder:text-muted-foreground"
+        />
+        <button
+          type="button"
+          onClick={handleVoiceSearch}
+          aria-label={t.voiceSearch}
+          title={t.voiceSearch}
+          className={cn(
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            isListeningVoice && "animate-pulse bg-primary/20 text-primary"
+          )}
         >
-          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-            <Compass className="h-4 w-4" aria-hidden="true" />
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background bg-amber"
+          <Mic className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      <GlassButton
+        type="button"
+        onClick={() => {
+          if (searchQuery) {
+            setSearchQuery("")
+          } else if (selectedLocation) {
+            handleDeselectLocation()
+          } else if (selectedCategoryId) {
+            setSelectedCategoryId(null)
+          }
+        }}
+        aria-label={searchQuery ? t.clearSearch : t.clearFilters}
+        title={searchQuery ? t.clearSearch : t.clearFilters}
+        material="tinted"
+        pull={false}
+        className="figma-olive-circle flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-0 p-0 text-[#1a1a1a]"
+      >
+        <X className="h-5 w-5" aria-hidden="true" />
+      </GlassButton>
+    </div>
+  )
+
+  // Figma Category Filter Pills (horizontal green glass chips) + quiet Services & Saved pills
+  const CategoryChipsRow = (
+    <div
+      role="group"
+      aria-label="Filter by category"
+      className="category-filter-rail flex flex-nowrap items-center gap-2 overflow-x-auto pb-1"
+    >
+      <span
+        role="tab"
+        id="tab-locations"
+        aria-selected={activeTab === "locations"}
+        data-testid="tab-locations"
+        tabIndex={0}
+        onKeyDown={(e) => handleDockKeyDown(e, "locations")}
+        className="inline-flex shrink-0"
+      >
+        <button
+          type="button"
+          data-testid="category-chip-all"
+          onClick={() => {
+            setActiveTab("locations")
+            setSelectedCategoryId(null)
+          }}
+          aria-pressed={activeTab === "locations" && selectedCategoryId === null}
+          className={cn(
+            "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            activeTab === "locations" && selectedCategoryId === null
+              ? "figma-chip-green-active"
+              : "figma-chip-green"
+          )}
+        >
+          <Filter className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t.allCategories}</span>
+        </button>
+      </span>
+
+      {categories.map((cat) => {
+        const isSelected = activeTab === "locations" && selectedCategoryId === cat.id
+        const localizedName = getLocalizedCategoryName(cat.name, locale)
+        return (
+          <button
+            key={cat.id}
+            type="button"
+            data-testid={`category-chip-${cat.id}`}
+            onClick={() => {
+              setActiveTab("locations")
+              setSelectedCategoryId((prev) => (prev === cat.id ? null : cat.id))
+            }}
+            aria-pressed={isSelected}
+            className={cn(
+              "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isSelected ? "figma-chip-green-active font-semibold" : "figma-chip-green"
+            )}
+          >
+            <span>{localizedName}</span>
+          </button>
+        )
+      })}
+
+      <button
+        type="button"
+        id="tab-services"
+        data-testid="tab-services"
+        role="tab"
+        aria-selected={activeTab === "services"}
+        onClick={() => {
+          setActiveTab("services")
+          handleDeselectLocation()
+        }}
+        onKeyDown={(e) => handleDockKeyDown(e, "services")}
+        className={cn(
+          "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          activeTab === "services" ? "figma-chip-green-active font-semibold" : "figma-chip-green"
+        )}
+      >
+        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{t.servicesTab}</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-saved"
+        data-testid="tab-saved"
+        role="tab"
+        aria-selected={activeTab === "saved"}
+        onClick={() => {
+          setActiveTab("saved")
+          handleDeselectLocation()
+        }}
+        onKeyDown={(e) => handleDockKeyDown(e, "saved")}
+        className={cn(
+          "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          activeTab === "saved" ? "figma-chip-green-active font-semibold" : "figma-chip-green"
+        )}
+      >
+        <Bookmark
+          className={cn(
+            "h-3.5 w-3.5",
+            bookmarks.length > 0 && activeTab !== "saved" && "fill-current"
+          )}
+          aria-hidden="true"
+        />
+        <span>
+          {t.savedTab}
+          {bookmarks.length > 0 ? ` (${bookmarks.length})` : ""}
+        </span>
+      </button>
+
+      {activeTab === "locations" && (
+        <button
+          type="button"
+          data-testid="nearby-sort-toggle"
+          onClick={() => setSortByNearest((prev) => !prev)}
+          aria-pressed={sortByNearest}
+          className={cn(
+            "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            sortByNearest ? "figma-olive-btn" : "figma-chip-green"
+          )}
+        >
+          <span>{t.closest}</span>
+        </button>
+      )}
+    </div>
+  )
+
+  const RouteStatusBanner = isRoutingActive ? (
+    <div className="figma-card-pill shrink-0 space-y-3 rounded-3xl p-4 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="font-semibold text-foreground">Walking route status</h2>
+        <button
+          type="button"
+          onClick={() => {
+            setIsRoutingActive(false)
+            setRouteMessage(null)
+          }}
+          className="rounded text-xs font-medium text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Close
+        </button>
+      </div>
+      {!walkingDirectionsEnabled ? (
+        <p role="status" className="text-xs text-muted-foreground">
+          {routingDataError ?? "Internal walking routes remain disabled until campus route coverage is verified and tested."}
+        </p>
+      ) : routingDataError ? (
+        <p role="status" className="text-xs text-muted-foreground">{routingDataError}</p>
+      ) : (
+        <>
+          <GlassSelect
+            label="Destination building"
+            className="min-w-0"
+            value={destinationBuildingId}
+            onValueChange={(next) => {
+              const id = next ?? ""
+              setDestinationBuildingId(id)
+              const first = initialEntrances.find((entrance) => entrance.location_id === id)
+              setDestinationEntranceId(first?.id ?? "")
+            }}
+            options={[
+              { value: "", label: "Choose a building" },
+              ...buildingsWithEntrances.map((building) => ({ value: building.id, label: building.name })),
+            ]}
+          />
+          <GlassSelect
+            label="Destination entrance"
+            className="min-w-0"
+            value={destinationEntranceId}
+            onValueChange={(next) => setDestinationEntranceId(next ?? "")}
+            options={[
+              { value: "", label: "Choose an entrance" },
+              ...destinationEntrances.map((entrance) => ({ value: entrance.id, label: entrance.name })),
+            ]}
+          />
+          <div className="flex gap-2">
+            <GlassButton
+              type="button"
+              size="sm"
+              material={routeFromGps ? "tinted" : "clear"}
+              pull={false}
+              onClick={requestGpsRoute}
+              aria-pressed={routeFromGps}
+              className={cn("min-h-10 flex-1 rounded-full px-3 text-xs", routeFromGps && "figma-green-btn border-0 text-white")}
+            >
+              Use my location
+            </GlassButton>
+            <GlassButton
+              type="button"
+              size="sm"
+              material={!routeFromGps ? "tinted" : "clear"}
+              pull={false}
+              onClick={() => {
+                setRouteFromGps(false)
+                setRouteMessage(null)
+              }}
+              aria-pressed={!routeFromGps}
+              className={cn("min-h-10 flex-1 rounded-full px-3 text-xs", !routeFromGps && "figma-green-btn border-0 text-white")}
+            >
+              Choose entrance
+            </GlassButton>
+          </div>
+          {!routeFromGps && (
+            <GlassSelect
+              label="Starting entrance"
+              className="min-w-0"
+              value={startEntranceId}
+              onValueChange={(next) => setStartEntranceId(next ?? "")}
+              options={[
+                { value: "", label: "Choose an entrance" },
+                ...initialEntrances.map((entrance) => ({
+                  value: entrance.id,
+                  label: `${initialLocations.find((location) => location.id === entrance.location_id)?.name ?? "Building"} — ${entrance.name}`,
+                })),
+              ]}
             />
-          </span>
-          <h1 className="truncate text-base font-bold tracking-tight sm:text-xl">
-            {t.appName}
-          </h1>
-        </Link>
+          )}
+          <Checkbox
+            checked={wheelchairRoute}
+            onChange={setWheelchairRoute}
+            label="Wheelchair accessible route"
+            color="#0c6300"
+          />
+          {routeLoading && <p role="status" className="text-xs text-muted-foreground">Finding your location…</p>}
+          {routeMessage && <p role="alert" className="text-xs text-destructive">{routeMessage}</p>}
+          {routeResult?.status === "no-route" && <p role="status" className="text-xs text-amber-foreground">{routeResult.reason}</p>}
+          {routeResult?.status === "ok" && (
+            <div role="status" className="rounded-2xl bg-muted/60 p-3 text-xs">
+              <p>
+                <strong>
+                  {routeResult.route.distanceMeters < 1000
+                    ? `${Math.round(routeResult.route.distanceMeters)} m`
+                    : `${(routeResult.route.distanceMeters / 1000).toFixed(1)} km`}
+                </strong>{" "}
+                · Approx. {routeResult.route.approximateMinutes} min walking
+              </p>
+              <p className="mt-1">
+                {routeResult.route.wheelchairAccessible
+                  ? "Paths are marked wheelchair accessible; entrance accessibility is unknown."
+                  : routeResult.route.wheelchairWarning}
+              </p>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  ) : null
+
+  const mobileSnapClasses: Record<SheetSnap, string> = {
+    peek: "h-[104px]",
+    half: "h-[46dvh]",
+    full: "h-[calc(100dvh-5.5rem-env(safe-area-inset-top))]",
+  }
+
+  return (
+    <div
+      className="relative flex h-dvh w-full flex-col overflow-hidden bg-background font-sans md:flex-row"
+      style={
+        panelHeight === null
+          ? undefined
+          : ({ "--mobile-panel-offset": `${panelHeight + 16}px` } as React.CSSProperties)
+      }
+    >
+      {/* Floating Top Overlay over Satellite Map: Logo (left) + Globe & Moon/Sun (right) */}
+      <header className="pointer-events-none absolute top-0 left-0 right-0 z-[420] flex items-start justify-between px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] md:right-[390px] md:px-7 md:pt-6 lg:right-[440px] xl:right-[500px]">
+        <div className="pointer-events-auto">
+          <BrandLogo onClick={handleDeselectLocation} />
+        </div>
         <nav
           aria-label="Language and appearance settings"
-          className="flex shrink-0 items-center gap-1.5"
+          className="pointer-events-auto flex items-center gap-2 pt-1 md:pr-4 lg:pr-10"
         >
           <LanguageToggle />
           <ThemeToggle />
         </nav>
-      </div>
+      </header>
 
-      {/* Search Input Row with Sliders Button */}
-      <div className="flex min-w-0 items-center gap-2">
-        <div className="flex min-w-0 flex-1 items-center gap-1">
-          <GlassSearch
-            layers={searchLayers}
-            label={t.searchPlaceholder}
-            placeholder={t.searchPlaceholder}
-            value={searchQuery}
-            onQueryChange={setSearchQuery}
-            onAction={(item) => {
-              const location = initialLocations.find((candidate) => candidate.id === item.value)
-              if (location) handleSelectLocation(location)
-            }}
-            empty={t.noLocationsFound}
-            limit={8}
-            className="w-full min-w-0"
-          />
-          <div className="flex shrink-0 items-center gap-1">
-            {searchQuery && (
-              <GlassButton
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label={t.clearSearch}
-                size="md"
-                pull={false}
-                className="h-11 w-11 rounded-full px-0 text-muted-foreground"
-              >
-                <X className="h-3.5 w-3.5" />
-              </GlassButton>
-            )}
-            <GlassButton
-              type="button"
-              onClick={handleVoiceSearch}
-              aria-label={t.voiceSearch}
-              title={t.voiceSearch}
-              size="md"
-              pull={false}
-              material={isListeningVoice ? "tinted" : "clear"}
-              className={cn(
-                "h-11 w-11 rounded-full px-0 text-muted-foreground",
-                isListeningVoice && "animate-pulse border-amber bg-amber-muted text-amber-foreground"
-              )}
-            >
-              <Mic className="h-4 w-4" />
-            </GlassButton>
-          </div>
-        </div>
-
-        {/* Filter Sliders Toggle Button (Mockup style) */}
-        <GlassButton
-          type="button"
-          data-testid="filter-sliders-button"
-          onClick={() => setSortByNearest((prev) => !prev)}
-          aria-label={sortByNearest ? "Clear distance sort" : "Sort by nearest"}
-          title={sortByNearest ? "Sorted by closest" : "Sort by closest"}
-          size="md"
-          pull={false}
-          material="clear"
-          className={cn(
-            "hidden h-11 w-11 rounded-full px-0 md:inline-flex",
-            sortByNearest
-              ? "border-amber bg-amber-muted text-amber-foreground"
-              : "border-border text-amber-foreground"
-          )}
-        >
-          <SlidersHorizontal className="h-4 w-4" />
-        </GlassButton>
-      </div>
-
-      {/* Category Filter Pills — clean single horizontal-only row */}
-      <div
-        role="group"
-        aria-label="Filter by category"
-        className={cn(
-          "category-filter-rail -mx-3 flex flex-nowrap items-center gap-2 overflow-x-auto px-3 pb-1 text-xs sm:-mx-4 sm:px-4 md:mx-0 md:px-0",
-          panelSnap === "peek" && "hidden md:flex"
-        )}
-      >
-        <GlassButton
-          type="button"
-          data-testid="category-chip-all"
-          onClick={() => setSelectedCategoryId(null)}
-          aria-pressed={selectedCategoryId === null}
-          size="sm"
-          pull={false}
-          material={selectedCategoryId === null ? "tinted" : "clear"}
-          className={cn(
-            "min-h-10 shrink-0 rounded-full px-3.5 text-xs",
-            selectedCategoryId === null
-              ? "border-amber/60 bg-primary text-primary-foreground"
-              : "border-border text-foreground"
-          )}
-        >
-          <Layers className="h-3.5 w-3.5" />
-          <span>{t.allCategories}</span>
-          <span
-            className={cn(
-              "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
-              selectedCategoryId === null
-                ? "bg-amber text-amber-contrast"
-                : "bg-muted text-muted-foreground"
-            )}
-          >
-            {initialLocations.length}
-          </span>
-        </GlassButton>
-
-        {categories.map((cat) => {
-          const isSelected = selectedCategoryId === cat.id
-          const count = categoryCounts[cat.id] ?? 0
-          const localizedName = getLocalizedCategoryName(cat.name, locale)
-
-          return (
-            <GlassButton
-              key={cat.id}
-              type="button"
-              data-testid={`category-chip-${cat.id}`}
-              onClick={() =>
-                setSelectedCategoryId((prev) =>
-                  prev === cat.id ? null : cat.id
-                )
-              }
-              aria-pressed={isSelected}
-              size="sm"
-              pull={false}
-              material={isSelected ? "tinted" : "clear"}
-              className={cn(
-                "min-h-10 shrink-0 rounded-full px-3.5 text-xs",
-                isSelected
-                  ? "border-amber/60 bg-primary font-semibold text-primary-foreground"
-                  : "border-border text-foreground"
-              )}
-            >
-              <CategoryIcon
-                iconName={cat.icon}
-                className="h-3.5 w-3.5"
-                style={isSelected ? undefined : { color: resolveCategoryStyle(cat).badgeText }}
-              />
-              <span>{localizedName}</span>
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.2 text-[10px] font-bold",
-                  isSelected
-                    ? "bg-amber text-amber-contrast"
-                    : "bg-muted text-muted-foreground"
-                )}
-              >
-                {count}
-              </span>
-            </GlassButton>
-          )
-        })}
-      </div>
-    </div>
-  )
-
-  // Floating Navigation Dock (Mockup: [ 📍 Places | ✨ Services | 🔖 Saved ])
-  const FloatingNavigationDock = (
-    <div
-      role="tablist"
-      aria-label="Campus Directory sections"
-      data-glass-host=""
-      className="relative isolate flex items-center rounded-full border border-amber/35 bg-card p-1 ring-1 ring-amber/15 pointer-events-auto"
-    >
-      <GlassLens value={activeTab} />
-      <button
-        type="button"
-        role="tab"
-        id="tab-locations"
-        aria-selected={activeTab === "locations"}
-        aria-controls="panel-locations"
-        data-testid="tab-locations"
-        onClick={() => {
-          setActiveTab("locations")
-          if (panelSnap === "peek") setPanelSnap("half")
-        }}
-        onKeyDown={(e) => handleDockKeyDown(e, "locations")}
-        className={cn(
-          "relative z-10 flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          activeTab === "locations"
-            ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
-            : "text-muted-foreground hover:text-foreground"
-        )}
-      >
-        {activeTab === "locations" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
-        <MapPin className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
-        <span className="relative z-20">{t.placesTab}</span>
-      </button>
-
-      <button
-        type="button"
-        role="tab"
-        id="tab-services"
-        aria-selected={activeTab === "services"}
-        aria-controls="panel-services"
-        data-testid="tab-services"
-        onClick={() => {
-          setActiveTab("services")
-          handleDeselectLocation()
-          if (panelSnap === "peek") setPanelSnap("half")
-        }}
-        onKeyDown={(e) => handleDockKeyDown(e, "services")}
-        className={cn(
-          "relative z-10 flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          activeTab === "services"
-            ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
-            : "text-muted-foreground hover:text-foreground"
-        )}
-      >
-        {activeTab === "services" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
-        <Sparkles className="relative z-20 h-3.5 w-3.5" aria-hidden="true" />
-        <span className="relative z-20">{t.servicesTab}</span>
-      </button>
-
-      <button
-        type="button"
-        role="tab"
-        id="tab-saved"
-        aria-selected={activeTab === "saved"}
-        aria-controls="panel-saved"
-        data-testid="tab-saved"
-        onClick={() => {
-          setActiveTab("saved")
-          handleDeselectLocation()
-          if (panelSnap === "peek") setPanelSnap("half")
-        }}
-        onKeyDown={(e) => handleDockKeyDown(e, "saved")}
-        className={cn(
-          "relative z-10 flex min-h-11 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          activeTab === "saved"
-            ? "text-primary-foreground [[data-glass-traveling]_&]:text-muted-foreground"
-            : "text-muted-foreground hover:text-foreground"
-        )}
-      >
-        {activeTab === "saved" && <span aria-hidden="true" data-glass-highlight="" className="absolute inset-0 rounded-full bg-primary [[data-glass-moving]_&]:opacity-0" />}
-        <Bookmark
-          className={cn(
-            "relative z-20 h-3.5 w-3.5",
-            activeTab !== "saved" && bookmarks.length > 0 && "fill-amber-foreground text-amber-foreground"
-          )}
-          aria-hidden="true"
-        />
-        <span className="relative z-20 inline-flex items-center gap-1">
-          <span>{t.savedTab}</span>
-          {bookmarks.length > 0 && (
-            activeTab === "saved" ? (
-              <span className="text-[11px] font-bold">({bookmarks.length})</span>
-            ) : (
-              <span className="rounded-full bg-amber px-1.5 py-0 text-[10px] font-bold leading-4 text-amber-contrast">
-                {bookmarks.length}
-              </span>
-            )
-          )}
-        </span>
-      </button>
-    </div>
-  )
-
-  const snapClasses = {
-    peek: "h-[calc(9.25rem+env(safe-area-inset-bottom))]",
-    half: "h-[50dvh]",
-    full: "h-[calc(100dvh-env(safe-area-inset-top))]",
-  }
-  const scrollPaddingClass = "pb-3"
-
-  return (
-    <div
-      className="relative flex h-dvh w-full flex-col font-sans md:flex-row overflow-hidden bg-background"
-      style={
-        panelHeight === null
-          ? undefined
-          : ({ "--mobile-panel-offset": `${panelHeight}px` } as React.CSSProperties)
-      }
-    >
-      {/* Top Floating Header on Mobile (Search & Category Filters) */}
-      <div className={cn("md:hidden absolute top-0 left-0 right-0 z-[400] px-3 pb-2 sm:px-4 sm:pb-3 pt-[calc(env(safe-area-inset-top)+0.5rem)] bg-gradient-to-b from-background/95 via-background/80 to-transparent pointer-events-none", panelSnap === "full" ? "hidden" : "block")}>
-        <div className="pointer-events-auto max-w-lg mx-auto">
-          {FilterHeaderContent}
-        </div>
-      </div>
-
-      {/* Fullscreen Map Canvas */}
+      {/* Satellite Map Canvas — Sweeping curved right edge on desktop matching Figma */}
       <section
         aria-label="Campus Map"
-        className="absolute inset-0 w-full h-full md:relative md:order-2 md:flex-1 md:h-full"
+        className="absolute inset-0 z-0 isolate h-full w-full md:relative md:order-1 md:h-full md:flex-1 md:overflow-hidden md:rounded-r-[72px] lg:rounded-r-[112px] xl:rounded-r-[148px] md:shadow-lg"
       >
         <CampusMap
           locations={filteredLocations}
@@ -901,7 +887,7 @@ export function CampusExplorer({
           onUserLocationChange={setUserLocation}
           onToggleRouting={setIsRoutingActive}
           locateControlClassName={cn(
-            "transition-all duration-200 md:bottom-5",
+            "transition-all duration-200 md:bottom-6 md:right-12 lg:right-20",
             panelSnap === "peek"
               ? "locate-control-peek md:flex"
               : panelSnap === "half"
@@ -912,17 +898,17 @@ export function CampusExplorer({
         />
       </section>
 
-      {/* Mobile Draggable Bottom Sheet & Desktop Sidebar */}
+      {/* Mobile Floating Rounded Glass Sheet (402x874 Figma) & Desktop Right Directory Panel */}
       <section
         ref={panelRef}
         aria-label="Campus Directory"
         className={cn(
-          "fixed bottom-0 left-0 right-0 z-[450] flex flex-col rounded-t-[20px] border-t border-border bg-map-surface pb-[env(safe-area-inset-bottom)] transition-[height] duration-200 ease-out md:transition-none",
-          isPanelDragging ? "transition-none" : "",
+          "figma-mobile-sheet fixed left-[11px] right-[11px] bottom-[calc(env(safe-area-inset-bottom)+0.5rem)] z-[450] flex flex-col overflow-hidden rounded-[32px] transition-[height] duration-200 ease-out md:transition-none",
+          isPanelDragging && "transition-none",
           panelHeight === null
-            ? snapClasses[sheetSnap]
+            ? mobileSnapClasses[sheetSnap]
             : "h-[var(--mobile-panel-height)]",
-          "md:static md:z-auto md:h-full md:w-[400px] lg:w-[440px] md:rounded-none md:border-t-0 md:border-r md:shadow-none md:bg-background"
+          "md:static md:z-auto md:order-2 md:h-full md:w-[390px] lg:w-[440px] xl:w-[500px] md:rounded-none md:bg-background md:bg-none md:backdrop-blur-none md:shadow-none md:px-6 md:py-6 md:gap-4"
         )}
         style={
           panelHeight === null
@@ -930,10 +916,10 @@ export function CampusExplorer({
             : ({ "--mobile-panel-height": `${panelHeight}px` } as React.CSSProperties)
         }
       >
-        {/* Resize gestures are restricted to the handle, leaving list scrolling untouched. */}
+        {/* Mobile Drag Handle Pill */}
         <div
           data-testid="bottom-sheet-handle-container"
-          className="md:hidden flex shrink-0 flex-col items-center select-none"
+          className="flex shrink-0 flex-col items-center select-none md:hidden"
         >
           <div
             data-testid="bottom-sheet-handle"
@@ -951,114 +937,36 @@ export function CampusExplorer({
             onPointerCancel={finishPanelPointer}
             onLostPointerCapture={finishPanelPointer}
             onKeyDown={handlePanelKeyDown}
-            className="flex h-11 w-full touch-none cursor-ns-resize items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            className="group flex h-7 w-full touch-none cursor-ns-resize items-center justify-center outline-none"
           >
-            <span className="h-1.5 w-12 rounded-full bg-amber-foreground transition-colors hover:bg-amber" />
+            <span className="h-[5px] w-14 rounded-full bg-foreground/30 transition-colors hover:bg-foreground/50 group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2" />
           </div>
         </div>
 
-        {/* Desktop Sidebar Header (Hidden on Mobile) — no divider lines */}
-        <div className="hidden md:flex flex-col px-4 pt-4 pb-2 bg-background">
-          {FilterHeaderContent}
-        </div>
-
-        {/* Subheader: context-aware count and optional Closest sort toggle — no divider lines */}
+        {/* Desktop Search + Filters always at top; Mobile shows Search only when no place selected */}
         <div
-          data-testid="directory-subheader"
-          className="flex min-h-10 items-center justify-between px-4 py-1.5 shrink-0 text-xs"
+          className={cn(
+            "shrink-0 flex flex-col gap-3",
+            selectedLocation ? "hidden md:flex" : "px-3.5 pb-2 md:px-0 md:pb-0"
+          )}
         >
-          <div className="flex items-center gap-2 font-semibold text-foreground sm:text-sm">
-            {activeTab === "services" ? (
-              <>
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber" />
-                <span>
-                  {initialServices.length}{" "}
-                  {initialServices.length === 1 ? "service" : "services"}
-                </span>
-              </>
-            ) : activeTab === "saved" ? (
-              <>
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber" />
-                <span>
-                  {savedLocations.length > 0
-                    ? `${savedLocations.length} saved`
-                    : t.savedTab}
-                </span>
-              </>
-            ) : (
-              <>
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
-                <span>
-                  {displayLocations.length}{" "}
-                  {displayLocations.length === 1
-                    ? t.locationCountSingular
-                    : t.placesNearby}
-                </span>
-              </>
-            )}
+          {SearchBarRow}
+          <div className={cn(panelSnap === "peek" && "hidden md:block")}>
+            {CategoryChipsRow}
           </div>
-
-          {activeTab === "locations" && panelSnap !== "peek" && <GlassButton
-            type="button"
-            data-testid="nearby-sort-toggle"
-            onClick={() => setSortByNearest((prev) => !prev)}
-            aria-pressed={sortByNearest}
-            size="sm"
-            pull={false}
-            material="clear"
-            className={cn(
-              "min-h-9 gap-1 rounded-full px-3 text-xs font-semibold",
-              sortByNearest
-                ? "border-amber bg-amber-muted text-amber-foreground"
-                : "text-amber-foreground"
-            )}
-          >
-            <span>{t.closest}</span>
-            <ArrowUpDown className="h-3 w-3" />
-          </GlassButton>}
         </div>
 
-        {/* Sheet / Panel Body */}
-        <div className={cn("relative flex min-h-0 flex-1 flex-col overflow-hidden", panelSnap === "peek" && "hidden md:flex")}>
-          {isRoutingActive && (
-            <div className="mx-3 mb-2 shrink-0 space-y-3 rounded-2xl bg-muted/45 p-3 sm:mx-4 sm:p-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-semibold">Walking route status</h2>
-                <GlassButton type="button" onClick={() => { setIsRoutingActive(false); setRouteMessage(null) }} size="sm" material="clear" pull={false} className="min-h-11 px-2 text-sm text-muted-foreground underline">Close route status</GlassButton>
-              </div>
-              {!walkingDirectionsEnabled ? (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {routingDataError ?? "Internal walking routes remain disabled until campus route coverage is verified and tested."}
-                </p>
-              ) : routingDataError ? <p role="status" className="text-sm text-muted-foreground">{routingDataError}</p> : (
-                <>
-                  <GlassSelect label="Destination building" className="min-w-0" value={destinationBuildingId} onValueChange={(next) => { const id = next ?? ""; setDestinationBuildingId(id); const first = initialEntrances.find((entrance) => entrance.location_id === id); setDestinationEntranceId(first?.id ?? "") }} options={[{ value: "", label: "Choose a building" }, ...buildingsWithEntrances.map((building) => ({ value: building.id, label: building.name }))]} />
-                  <GlassSelect label="Destination entrance" className="min-w-0" value={destinationEntranceId} onValueChange={(next) => setDestinationEntranceId(next ?? "")} options={[{ value: "", label: "Choose an entrance" }, ...destinationEntrances.map((entrance) => ({ value: entrance.id, label: entrance.name }))]} />
-                  <div className="flex gap-2">
-                    <GlassButton type="button" size="sm" material={routeFromGps ? "tinted" : "clear"} pull={false} onClick={requestGpsRoute} aria-pressed={routeFromGps} className={cn("min-h-11 flex-1 rounded-md px-2 text-xs", routeFromGps && "border-primary bg-primary/10")}>Use my location</GlassButton>
-                    <GlassButton type="button" size="sm" material={!routeFromGps ? "tinted" : "clear"} pull={false} onClick={() => { setRouteFromGps(false); setRouteMessage(null) }} aria-pressed={!routeFromGps} className={cn("min-h-11 flex-1 rounded-md px-2 text-xs", !routeFromGps && "border-primary bg-primary/10")}>Choose starting entrance</GlassButton>
-                  </div>
-                  {!routeFromGps && <GlassSelect label="Starting entrance" className="min-w-0" value={startEntranceId} onValueChange={(next) => setStartEntranceId(next ?? "")} options={[{ value: "", label: "Choose an entrance" }, ...initialEntrances.map((entrance) => ({ value: entrance.id, label: `${initialLocations.find((location) => location.id === entrance.location_id)?.name ?? "Building"} — ${entrance.name}` }))]} />}
-                  <Checkbox checked={wheelchairRoute} onChange={setWheelchairRoute} label="Wheelchair accessible route" color="#176b55" />
-                  {routeLoading && <p role="status" className="text-sm text-muted-foreground">Finding your location…</p>}
-                  {routeMessage && <p role="alert" className="text-sm text-destructive">{routeMessage}</p>}
-                  {routeResult?.status === "no-route" && <p role="status" className="text-sm text-amber-foreground">{routeResult.reason}</p>}
-                  {routeResult?.status === "ok" && <div role="status" className="rounded-md bg-muted/70 p-3 text-sm">
-                    <p><strong>{routeResult.route.distanceMeters < 1000 ? `${Math.round(routeResult.route.distanceMeters)} m` : `${(routeResult.route.distanceMeters / 1000).toFixed(1)} km`}</strong> · Approx. {routeResult.route.approximateMinutes} min walking</p>
-                    <p className="mt-1">{routeResult.route.wheelchairAccessible ? "Paths are marked wheelchair accessible; entrance accessibility is unknown." : routeResult.route.wheelchairWarning}</p>
-                  </div>}
-                </>
-              )}
-            </div>
+        {/* Panel Body */}
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-3.5 pb-3.5 md:px-0 md:pb-0",
+            panelSnap === "peek" && !selectedLocation && "hidden md:flex"
           )}
+        >
+          {RouteStatusBanner}
+
           {activeTab === "services" ? (
-            /* Services Panel — single scroll container filling available vertical space */
-            <div
-              id="panel-services"
-              role="tabpanel"
-              aria-labelledby="tab-services"
-              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pt-1 sm:px-4", scrollPaddingClass)}
-            >
+            <div id="panel-services" role="tabpanel" aria-labelledby="tab-services" className="flex flex-1 flex-col gap-3">
               <ServicesList
                 services={initialServices}
                 allLocations={initialLocations}
@@ -1069,39 +977,31 @@ export function CampusExplorer({
               />
             </div>
           ) : activeTab === "saved" ? (
-            /* Saved Places Panel */
-            <div
-              id="panel-saved"
-              role="tabpanel"
-              aria-labelledby="tab-saved"
-              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pt-1 sm:px-4", scrollPaddingClass)}
-            >
+            <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" className="flex flex-1 flex-col gap-3">
               {selectedLocation ? (
-                <LocationDetailPanel
-                  location={selectedLocation}
-                  allLocations={initialLocations}
-                  onBack={handleDeselectLocation}
-                  onSelectLocation={handleSelectLocation}
-                  distanceMeters={distanceMap.get(selectedLocation.id) ?? null}
-                  onStartDirections={handleStartDirections}
-                  isRoutingActive={isRoutingActive}
-                  isBookmarked={isBookmarked(selectedLocation.id)}
-                  onToggleBookmark={toggleBookmark}
-                />
+                <div data-testid="featured-location-card" className="flex flex-1 flex-col">
+                  <LocationDetailPanel
+                    location={selectedLocation}
+                    allLocations={initialLocations}
+                    onBack={handleDeselectLocation}
+                    onSelectLocation={handleSelectLocation}
+                    distanceMeters={distanceMap.get(selectedLocation.id) ?? null}
+                    onStartDirections={handleStartDirections}
+                    isRoutingActive={isRoutingActive}
+                    isBookmarked={isBookmarked(selectedLocation.id)}
+                    onToggleBookmark={toggleBookmark}
+                    compact={panelSnap === "peek"}
+                    hideBottomActions={panelSnap === "half"}
+                  />
+                </div>
               ) : savedLocations.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground mb-3">
-                    <Bookmark className="h-6 w-6" />
-                  </div>
-                  <p className="font-semibold text-foreground text-sm">
-                    {t.savedEmptyTitle}
-                  </p>
-                  <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                    {t.savedEmptyDesc}
-                  </p>
+                <div className="figma-card-pill flex flex-1 flex-col items-center justify-center rounded-[32px] p-8 text-center">
+                  <Bookmark className="mb-3 h-7 w-7 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-foreground">{t.savedEmptyTitle}</p>
+                  <p className="mt-1 max-w-xs text-xs text-muted-foreground">{t.savedEmptyDesc}</p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-3">
                   {savedLocations.map((loc) => (
                     <LocationListItem
                       key={loc.id}
@@ -1113,97 +1013,56 @@ export function CampusExplorer({
                 </div>
               )}
             </div>
+          ) : selectedLocation ? (
+            <div data-testid="featured-location-card" className="flex flex-1 flex-col">
+              <LocationDetailPanel
+                location={selectedLocation}
+                allLocations={initialLocations}
+                onBack={handleDeselectLocation}
+                onSelectLocation={handleSelectLocation}
+                distanceMeters={distanceMap.get(selectedLocation.id) ?? null}
+                onStartDirections={handleStartDirections}
+                isRoutingActive={isRoutingActive}
+                isBookmarked={isBookmarked(selectedLocation.id)}
+                onToggleBookmark={toggleBookmark}
+                compact={panelSnap === "peek"}
+                hideBottomActions={panelSnap === "half"}
+              />
+            </div>
           ) : (
-            /* Places Panel */
-            <div
-              id="panel-locations"
-              role="tabpanel"
-              aria-labelledby="tab-locations"
-              className={cn("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-3 pt-1 sm:px-4", scrollPaddingClass)}
-            >
-              {selectedLocation && showFullDetails ? (
-                /* Full details view */
-                <LocationDetailPanel
-                  location={selectedLocation}
-                  allLocations={initialLocations}
-                  onBack={() => setShowFullDetails(false)}
-                  onSelectLocation={handleSelectLocation}
-                  distanceMeters={distanceMap.get(selectedLocation.id) ?? null}
-                  onStartDirections={handleStartDirections}
-                  isRoutingActive={isRoutingActive}
-                  isBookmarked={isBookmarked(selectedLocation.id)}
-                  onToggleBookmark={toggleBookmark}
-                />
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {/* Featured Location Card (Mockup style) */}
-                  {selectedLocation && (
-                    <FeaturedLocationCard
-                      location={selectedLocation}
-                      distanceMeters={
-                        distanceMap.get(selectedLocation.id) ?? null
-                      }
-                      isRoutingActive={isRoutingActive}
-                      isBookmarked={isBookmarked(selectedLocation.id)}
-                      onStartDirections={handleStartDirections}
-                      onToggleBookmark={toggleBookmark}
-                      onViewDetails={() => setShowFullDetails(true)}
-                      onClose={handleDeselectLocation}
-                    />
-                  )}
-
-                  {/* List of Locations (excluding currently featured or full list) */}
-                  {displayLocations.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
-                      <p className="font-semibold text-foreground">
-                        {t.noLocationsFound}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {selectedCategoryId
-                          ? t.noLocationsHint
-                          : `${t.noLocationsFound}. ${t.noLocationsHint}`}
-                      </p>
-                      <GlassButton
-                        type="button"
-                        size="sm"
-                        material="clear"
-                        pull={false}
-                        onClick={handleClearFilters}
-                        className="mt-3 min-h-11 rounded-md px-2 text-xs font-medium text-primary hover:underline"
-                      >
-                        {t.clearFilters}
-                      </GlassButton>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2.5">
-                      {displayLocations
-                        .filter((loc) =>
-                          selectedLocation
-                            ? loc.id !== selectedLocation.id
-                            : true
-                        )
-                        .map((location) => (
-                          <LocationListItem
-                            key={location.id}
-                            location={location}
-                            onClick={handleSelectLocation}
-                            distanceMeters={
-                              distanceMap.get(location.id) ?? null
-                            }
-                          />
-                        ))}
-                    </div>
-                  )}
+            <div id="campus-search-results" className="flex flex-col gap-3">
+              {(searchQuery.trim() || selectedCategoryId) && (
+                <p className="sr-only">
+                  {displayLocations.length === 1
+                    ? "1 location found"
+                    : `${displayLocations.length} locations found`}
+                </p>
+              )}
+              {displayLocations.length === 0 ? (
+                <div className="figma-card-pill flex flex-col items-center justify-center rounded-[32px] p-8 text-center">
+                  <MapPin className="mb-2 h-6 w-6 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm font-semibold text-foreground">{t.noLocationsFound}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t.noLocationsHint}</p>
+                  <button
+                    type="button"
+                    onClick={handleClearFilters}
+                    className="figma-chip-green mt-4 min-h-10 rounded-full px-5 text-xs font-semibold"
+                  >
+                    {t.clearFilters}
+                  </button>
                 </div>
+              ) : (
+                displayLocations.map((location) => (
+                  <LocationListItem
+                    key={location.id}
+                    location={location}
+                    onClick={handleSelectLocation}
+                    distanceMeters={distanceMap.get(location.id) ?? null}
+                  />
+                ))
               )}
             </div>
           )}
-
-        </div>
-
-        {/* Persistent Liquid Glass Navigation Dock — always visible across all sheet states and desktop */}
-        <div className="shrink-0 bg-map-surface/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] flex justify-center md:bg-background md:pb-2.5">
-          {FloatingNavigationDock}
         </div>
       </section>
     </div>

@@ -277,7 +277,7 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
     const handle = screen.getByTestId("bottom-sheet-handle")
     const directory = screen.getByRole("region", { name: /Campus Directory/i })
 
-    expect(directory.className).toContain("h-[50dvh]")
+    expect(directory.className).toContain("h-[46dvh]")
 
     fireEvent.pointerDown(handle, {
       pointerId: 1,
@@ -353,7 +353,7 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
     expect(srvTab.getAttribute("aria-selected")).toBe("true")
   })
 
-  it("toggles distance sorting when filter sliders or closest button is clicked", () => {
+  it("toggles distance sorting when the closest button is clicked", () => {
     render(
       <CampusExplorer
         initialLocations={sampleLocations}
@@ -361,13 +361,12 @@ describe("CampusExplorer Category Filtering and Deep Linking", () => {
       />
     )
 
-    const slidersBtn = screen.getAllByTestId("filter-sliders-button")[0]
-    expect(slidersBtn.getAttribute("aria-label")).toBe("Sort by nearest")
-
-    fireEvent.click(slidersBtn)
-    expect(slidersBtn.getAttribute("aria-label")).toBe("Clear distance sort")
-
     const closestBtn = screen.getByTestId("nearby-sort-toggle")
+    expect(closestBtn.getAttribute("aria-pressed")).toBe("false")
+
+    fireEvent.click(closestBtn)
+    expect(closestBtn.getAttribute("aria-pressed")).toBe("true")
+
     fireEvent.click(closestBtn)
     expect(closestBtn.getAttribute("aria-pressed")).toBe("false")
   })

@@ -67,24 +67,24 @@ export function ServicesList({
           <article
             key={service.id}
             data-testid="service-item"
-            className="flex flex-col gap-2 rounded-2xl border border-border/60 border-l-[3px] border-l-amber/75 bg-card/85 p-3.5 transition-colors hover:bg-card"
+            className="figma-card-pill flex flex-col gap-2 rounded-[28px] p-4 transition-colors"
           >
             <div className="flex items-start justify-between gap-3">
-              <h3 className="min-w-0 text-sm font-semibold leading-snug text-foreground">
+              <h3 className="min-w-0 text-[15px] font-semibold leading-snug text-foreground">
                 {service.name}
               </h3>
               {linkedLocation && (
                 <GlassButton
                   type="button"
-                  material="clear"
+                  material="tinted"
                   pull={false}
                   size="sm"
                   onClick={() => onSelectLocation(linkedLocation)}
                   title={`View ${linkedLocation.name} on map`}
                   data-testid={`service-on-map-${service.id}`}
-                  className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-primary"
+                  className="figma-chip-green inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full border-0 px-3 text-xs font-medium"
                 >
-                  <MapPin className="h-3.5 w-3.5 text-primary" />
+                  <MapPin className="h-3.5 w-3.5" />
                   <span>{t.onMap}</span>
                 </GlassButton>
               )}

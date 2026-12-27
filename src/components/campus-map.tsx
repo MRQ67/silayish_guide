@@ -621,8 +621,9 @@ export default function CampusMap({
               ? locateControlClassName
                   .replace("locate-control-peek", "basemap-control-peek")
                   .replace("locate-control-half", "basemap-control-half")
+                  .replace("md:bottom-6", "md:bottom-[5.25rem]")
                   .replace("md:bottom-5", "md:bottom-[4.75rem]")
-              : "md:bottom-[4.75rem]"
+              : "md:bottom-[5.25rem]"
           )}
         >
           <GlassButton

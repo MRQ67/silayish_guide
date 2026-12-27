@@ -9,8 +9,10 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-dm-sans), sans-serif;
   --font-mono: ui-monospace, "Courier New", monospace;
-  --font-heading: Georgia, "Times New Roman", serif;
-  --font-stencil: Georgia, "Times New Roman", serif;
+  --font-heading: var(--font-dm-sans), sans-serif;
+  --font-logo: var(--font-italiana), Georgia, serif;
+  --font-logo-sub: var(--font-inria-serif), Georgia, serif;
+  --font-stencil: var(--font-stardos-stencil), Georgia, serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -60,130 +62,130 @@
 }
 
 :root {
-  /* Warm neutrals */
-  --background: #f0eee7;
-  --foreground: #1e2420;
-  --card: #f8f6f0;
-  --card-foreground: #1e2420;
-  --popover: #f8f6f0;
-  --popover-foreground: #1e2420;
-  --muted: #e5e2d9;
-  --muted-foreground: #5e645f;
-  --border: #d6d2c7;
-  --input: #7d7b70;
-  --sidebar: #ece9e0;
-  --sidebar-foreground: #1e2420;
-  --sidebar-border: #d6d2c7;
-  --campus-glass-tint: #f6f4ee;
-  --map-surface: #f0eee7;
+  /* Figma DDU Asgobñi — Light (#E8EDDF bg, #0C6300 green, #877700 olive-gold) */
+  --background: #e8eddf;
+  --foreground: #1a1a1a;
+  --card: #f6f8f2;
+  --card-foreground: #1a1a1a;
+  --popover: #f6f8f2;
+  --popover-foreground: #1a1a1a;
+  --muted: #dce2d2;
+  --muted-foreground: #4c4b4b;
+  --border: #c9cfc0;
+  --input: #7d8374;
+  --sidebar: #e8eddf;
+  --sidebar-foreground: #1a1a1a;
+  --sidebar-border: #c9cfc0;
+  --campus-glass-tint: #f4f6f0;
+  --map-surface: #e8eddf;
 
-  /* Campus emerald (primary brand & actions) */
-  --primary: #176b55;
-  --primary-foreground: #fffdf8;
-  --secondary: #e6efea;
-  --secondary-foreground: #1d3f34;
-  --accent: #e6efea;
-  --accent-foreground: #1d3f34;
-  --ring: #176b55;
-  --sidebar-primary: #176b55;
-  --sidebar-primary-foreground: #fffdf8;
-  --sidebar-accent: #e6efea;
-  --sidebar-accent-foreground: #1d3f34;
-  --sidebar-ring: #176b55;
-  --route: #176b55;
-  --outline-academics: #176b55;
-  --outline-administration: #4c6d5f;
-  --outline-student-life: #4c6d5f;
+  /* Campus Green (#0C6300) */
+  --primary: #0c6300;
+  --primary-foreground: #fbfbfb;
+  --secondary: #cde2c6;
+  --secondary-foreground: #0a4d00;
+  --accent: #cde2c6;
+  --accent-foreground: #0a4d00;
+  --ring: #0c6300;
+  --sidebar-primary: #0c6300;
+  --sidebar-primary-foreground: #fbfbfb;
+  --sidebar-accent: #cde2c6;
+  --sidebar-accent-foreground: #0a4d00;
+  --sidebar-ring: #0c6300;
+  --route: #0c6300;
+  --outline-academics: #0c6300;
+  --outline-administration: #3a6b32;
+  --outline-student-life: #3a6b32;
   --outline-default: var(--primary);
-  --path-accessible: #176b55;
-  --path-inaccessible: #5e645f;
-  --success: #176b55;
-  --info: #176b55;
+  --path-accessible: #0c6300;
+  --path-inaccessible: #4c4b4b;
+  --success: #0c6300;
+  --info: #0c6300;
 
-  /* Warm amber (selective complementary accent) */
-  --amber: #d49a45;
-  --amber-foreground: #8f5e14;
-  --amber-muted: #f5ebdc;
-  --amber-contrast: #241b0c;
-  --warning: #8f5e14;
-  --user-location: #d49a45;
-  --outline-health: #d49a45;
-  --map-junction: #d49a45;
-  --map-draft: #d49a45;
+  /* Olive-Gold (#877700) */
+  --amber: #877700;
+  --amber-foreground: #5e5300;
+  --amber-muted: #efeab9;
+  --amber-contrast: #1a1a1a;
+  --warning: #6b5e00;
+  --user-location: #877700;
+  --outline-health: #877700;
+  --map-junction: #877700;
+  --map-draft: #877700;
 
   /* Destructive (errors & delete actions only) */
   --destructive: oklch(0.52 0.19 25);
 
-  /* Charts strictly within emerald, amber, and warm neutral families */
-  --chart-1: #176b55;
-  --chart-2: #4c6d5f;
-  --chart-3: #d49a45;
-  --chart-4: #8f5e14;
-  --chart-5: #8c887d;
+  /* Charts strictly within green, olive-gold, and neutral families */
+  --chart-1: #0c6300;
+  --chart-2: #3a6b32;
+  --chart-3: #877700;
+  --chart-4: #5e5300;
+  --chart-5: #7d8374;
   --radius: 0.625rem;
 }
 
 .dark {
-  /* Warm neutrals */
-  --background: #1e2420;
-  --foreground: #f0eee7;
-  --card: #262d28;
-  --card-foreground: #f0eee7;
-  --popover: #262d28;
-  --popover-foreground: #f0eee7;
-  --muted: #2f3631;
-  --muted-foreground: #b3bab2;
-  --border: #3d4640;
-  --input: #6f7b72;
-  --sidebar: #222924;
-  --sidebar-foreground: #f0eee7;
-  --sidebar-border: #3d4640;
-  --campus-glass-tint: #262d28;
-  --map-surface: #262d28;
+  /* Figma DDU Asgobñi — Dark (#313131 bg, #1C1C1C card, #0C6300 green, #877700 olive-gold) */
+  --background: #313131;
+  --foreground: #fbfbfb;
+  --card: #1c1c1c;
+  --card-foreground: #fbfbfb;
+  --popover: #1c1c1c;
+  --popover-foreground: #fbfbfb;
+  --muted: #3d3d3d;
+  --muted-foreground: #b4b4b4;
+  --border: #4c4b4b;
+  --input: #767676;
+  --sidebar: #313131;
+  --sidebar-foreground: #fbfbfb;
+  --sidebar-border: #4c4b4b;
+  --campus-glass-tint: #1c1c1c;
+  --map-surface: #313131;
 
-  /* Campus emerald (primary brand & actions) */
-  --primary: #7bb49d;
-  --primary-foreground: #17251e;
-  --secondary: #2e3932;
-  --secondary-foreground: #e4eee6;
-  --accent: #334038;
-  --accent-foreground: #e8f0ea;
-  --ring: #7bb49d;
-  --sidebar-primary: #7bb49d;
-  --sidebar-primary-foreground: #17251e;
-  --sidebar-accent: #334038;
-  --sidebar-accent-foreground: #e8f0ea;
-  --sidebar-ring: #7bb49d;
-  --route: #7bb49d;
-  --outline-academics: #7bb49d;
-  --outline-administration: #8cb2a0;
-  --outline-student-life: #8cb2a0;
+  /* Campus Green */
+  --primary: #4f9446;
+  --primary-foreground: #ffffff;
+  --secondary: #263f22;
+  --secondary-foreground: #e0f0da;
+  --accent: #263f22;
+  --accent-foreground: #e0f0da;
+  --ring: #72b667;
+  --sidebar-primary: #4f9446;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #263f22;
+  --sidebar-accent-foreground: #e0f0da;
+  --sidebar-ring: #72b667;
+  --route: #72b667;
+  --outline-academics: #72b667;
+  --outline-administration: #8cc282;
+  --outline-student-life: #8cc282;
   --outline-default: var(--primary);
-  --path-accessible: #7bb49d;
-  --path-inaccessible: #b3bab2;
-  --success: #7bb49d;
-  --info: #7bb49d;
+  --path-accessible: #72b667;
+  --path-inaccessible: #b4b4b4;
+  --success: #72b667;
+  --info: #72b667;
 
-  /* Warm amber (selective complementary accent) */
-  --amber: #e6b566;
-  --amber-foreground: #e6b566;
-  --amber-muted: #3a3122;
-  --amber-contrast: #241b0c;
-  --warning: #e6b566;
-  --user-location: #e6b566;
-  --outline-health: #e6b566;
-  --map-junction: #e6b566;
-  --map-draft: #e6b566;
+  /* Olive-Gold */
+  --amber: #bdb04a;
+  --amber-foreground: #dcd06d;
+  --amber-muted: #46401b;
+  --amber-contrast: #1a1a1a;
+  --warning: #dcd06d;
+  --user-location: #bdb04a;
+  --outline-health: #bdb04a;
+  --map-junction: #bdb04a;
+  --map-draft: #bdb04a;
 
   /* Destructive (errors & delete actions only) */
   --destructive: oklch(0.68 0.17 25);
 
-  /* Charts strictly within emerald, amber, and warm neutral families */
-  --chart-1: #7bb49d;
-  --chart-2: #8cb2a0;
-  --chart-3: #e6b566;
-  --chart-4: #c89a50;
-  --chart-5: #9a9f96;
+  /* Charts */
+  --chart-1: #72b667;
+  --chart-2: #8cc282;
+  --chart-3: #bdb04a;
+  --chart-4: #9a8d2c;
+  --chart-5: #9c9c9c;
 }
 
 @layer base {
@@ -197,6 +199,171 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Figma DDU Asgobñi frosted glass helpers */
+.figma-logo-text {
+  font-family: var(--font-logo), Georgia, serif;
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 55%), 0 0 1px rgb(0 0 0 / 85%);
+  -webkit-text-stroke: 0.45px rgb(0 0 0 / 55%);
+}
+
+.figma-logo-sub {
+  font-family: var(--font-logo-sub), Georgia, serif;
+  color: #0c6300;
+  text-shadow: 0 1px 4px rgb(255 255 255 / 70%), 0 0 1px #4c4b4b;
+  -webkit-text-stroke: 0.35px rgb(76 75 75 / 70%);
+}
+
+.figma-glass-surface {
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 76%) 0%,
+    rgb(245 247 241 / 66%) 100%
+  );
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  box-shadow:
+    0 8px 32px rgb(0 0 0 / 12%),
+    0 0 0 0.5px rgb(219 219 219 / 90%),
+    inset 0 1px 0 rgb(255 255 255 / 75%);
+}
+
+.dark .figma-glass-surface {
+  background: linear-gradient(
+    180deg,
+    rgb(28 28 28 / 86%) 0%,
+    rgb(28 28 28 / 78%) 100%
+  );
+  box-shadow:
+    0 8px 32px rgb(0 0 0 / 32%),
+    0 0 0 0.5px rgb(255 255 255 / 14%),
+    inset 0 1px 0 rgb(255 255 255 / 10%);
+}
+
+.figma-mobile-sheet {
+  background: rgb(232 237 223 / 82%);
+  backdrop-filter: blur(22px) saturate(1.3);
+  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 22%),
+    0 0 0 0.5px rgb(255 255 255 / 55%),
+    inset 0 1px 0 rgb(255 255 255 / 60%);
+}
+
+.dark .figma-mobile-sheet {
+  background: rgb(32 32 32 / 86%);
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 42%),
+    0 0 0 0.5px rgb(255 255 255 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 12%);
+}
+
+.figma-card-pill {
+  background: rgb(255 255 255 / 78%);
+  box-shadow:
+    0 6px 20px rgb(0 0 0 / 9%),
+    0 0 0 0.5px rgb(219 219 219 / 95%),
+    inset 0 1px 0 rgb(255 255 255 / 85%);
+}
+
+.dark .figma-card-pill {
+  background: rgb(28 28 28 / 90%);
+  box-shadow:
+    0 6px 20px rgb(0 0 0 / 28%),
+    0 0 0 0.5px rgb(255 255 255 / 12%),
+    inset 0 1px 0 rgb(255 255 255 / 8%);
+}
+
+.figma-green-btn {
+  background: rgb(12 99 0 / 68%);
+  color: #ffffff;
+  box-shadow:
+    0 6px 18px rgb(12 99 0 / 20%),
+    inset 0 1px 0 rgb(255 255 255 / 28%),
+    0 0 0 0.5px rgb(12 99 0 / 40%);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.figma-green-btn:hover {
+  background: rgb(12 99 0 / 82%);
+}
+
+.figma-olive-btn {
+  background: rgb(135 119 0 / 64%);
+  color: #ffffff;
+  box-shadow:
+    0 6px 18px rgb(0 0 0 / 16%),
+    inset 0 1px 0 rgb(255 255 255 / 26%),
+    0 0 0 0.5px rgb(135 119 0 / 45%);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.figma-olive-btn:hover {
+  background: rgb(135 119 0 / 78%);
+}
+
+.figma-olive-circle {
+  background: rgb(232 224 148 / 82%);
+  color: #1a1a1a;
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 10%),
+    inset 0 1px 0 rgb(255 255 255 / 65%),
+    0 0 0 0.5px rgb(135 119 0 / 32%);
+}
+
+.dark .figma-olive-circle {
+  background: rgb(194 182 94 / 86%);
+  color: #1a1a1a;
+}
+
+.figma-code-badge {
+  font-family: var(--font-stencil), Georgia, serif;
+  background: rgb(198 228 190 / 88%);
+  color: #094a00;
+  box-shadow: 0 0 0 0.5px rgb(12 99 0 / 28%);
+}
+
+.dark .figma-code-badge {
+  background: rgb(126 175 116 / 88%);
+  color: #0c1f09;
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 16%);
+}
+
+.figma-chip-green {
+  background: rgb(169 214 156 / 84%);
+  color: #10200d;
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 8%),
+    inset 0 1px 0 rgb(255 255 255 / 55%),
+    0 0 0 0.5px rgb(12 99 0 / 22%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.dark .figma-chip-green {
+  background: rgb(126 178 112 / 86%);
+  color: #ffffff;
+  box-shadow:
+    0 4px 12px rgb(0 0 0 / 24%),
+    inset 0 1px 0 rgb(255 255 255 / 22%),
+    0 0 0 0.5px rgb(255 255 255 / 14%);
+}
+
+.figma-chip-green-active {
+  background: rgb(12 99 0 / 88%);
+  color: #ffffff;
+  box-shadow:
+    0 6px 16px rgb(12 99 0 / 28%),
+    inset 0 1px 0 rgb(255 255 255 / 28%);
+}
+
+.dark .figma-chip-green-active {
+  background: rgb(74 140 62 / 94%);
+  color: #ffffff;
 }
 
 .font-stencil {
@@ -268,21 +435,35 @@ h1, h2, h3, .font-heading {
   box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
 }
 
+.leaflet-top.leaflet-left {
+  top: 6.75rem;
+  left: 0.75rem;
+}
+
+.leaflet-bottom.leaflet-right {
+  right: 7.5rem;
+  bottom: 0.5rem;
+}
+
 @media (max-width: 767px) {
-  .locate-control-peek {
-    bottom: calc(var(--mobile-panel-offset, calc(9.25rem + env(safe-area-inset-bottom))) + 0.75rem) !important;
+  .leaflet-bottom.leaflet-right {
+    right: 0;
+    bottom: 0;
   }
-
-  .locate-control-half {
-    bottom: calc(var(--mobile-panel-offset, 50dvh) + 0.75rem) !important;
-  }
-
   .basemap-control-peek {
-    bottom: calc(var(--mobile-panel-offset, calc(9.25rem + env(safe-area-inset-bottom))) + 4.25rem) !important;
+    bottom: calc(var(--mobile-panel-offset, 7.5rem) + 4.25rem) !important;
   }
 
   .basemap-control-half {
-    bottom: calc(var(--mobile-panel-offset, 50dvh) + 4.25rem) !important;
+    bottom: calc(var(--mobile-panel-offset, 48dvh) + 4.25rem) !important;
+  }
+
+  .locate-control-peek {
+    bottom: calc(var(--mobile-panel-offset, 7.5rem) + 0.75rem) !important;
+  }
+
+  .locate-control-half {
+    bottom: calc(var(--mobile-panel-offset, 48dvh) + 0.75rem) !important;
   }
 
   .mobile-map-controls-hidden .leaflet-control-container {
@@ -308,7 +489,8 @@ h1, h2, h3, .font-heading {
   }
 
   .leaflet-top.leaflet-left {
-    top: calc(env(safe-area-inset-top) + 11.25rem);
+    top: calc(env(safe-area-inset-top) + 4.75rem);
+    left: 0;
   }
 }
 

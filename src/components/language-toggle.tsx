@@ -40,10 +40,10 @@ export function LanguageToggle({ className = "" }: { className?: string }) {
       size="sm"
       material="clear"
       pull={false}
-      className={`min-h-11 rounded-md border-border px-2.5 text-xs text-muted-foreground ${className}`}
+      className={`h-11 w-11 rounded-full bg-white/80 p-0 text-[#1a1a1a] shadow-md backdrop-blur-md dark:bg-white/20 dark:text-[#f5f5f0] ${className}`}
     >
-      <Globe className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-      <span lang={locale === "en" ? "am" : "en"}>
+      <Globe className="h-5 w-5" aria-hidden="true" />
+      <span className="sr-only" lang={locale === "en" ? "am" : "en"}>
         {locale === "en" ? "አማ" : "EN"}
       </span>
     </GlassButton>

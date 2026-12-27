@@ -1,18 +1,37 @@
 import type { Metadata } from "next"
-import { DM_Sans } from "next/font/google"
+import { DM_Sans, Inria_Serif, Italiana, Stardos_Stencil } from "next/font/google"
 import { ThemeProvider } from "@/components/theme-provider"
 import { LanguageProvider } from "@/components/language-provider"
 import "./globals.css"
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700"],
   variable: "--font-dm-sans",
 })
 
+const italiana = Italiana({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-italiana",
+})
+
+const inriaSerif = Inria_Serif({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-inria-serif",
+})
+
+const stardosStencil = Stardos_Stencil({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-stardos-stencil",
+})
+
 export const metadata: Metadata = {
-  title: "DDU Campus Guide | Dire Dawa University",
+  title: "DDU Asgobñi | Dire Dawa University Campus Guide",
   description:
-    "Search Dire Dawa University locations and explore campus services in the DDU campus directory.",
+    "Search Dire Dawa University locations and explore campus services in DDU Asgobñi.",
 }
 
 export default function RootLayout({
@@ -24,7 +43,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${dmSans.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${italiana.variable} ${inriaSerif.variable} ${stardosStencil.variable} h-full antialiased`}
     >
       <head>
         <script

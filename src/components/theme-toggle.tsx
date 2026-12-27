@@ -39,12 +39,12 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       size="md"
       material="clear"
       pull={false}
-      className={`h-11 w-11 rounded-md border-border px-0 text-muted-foreground ${className}`}
+      className={`h-11 w-11 rounded-full bg-white/80 p-0 text-[#1a1a1a] shadow-md backdrop-blur-md dark:bg-white/20 dark:text-[#f5f5f0] ${className}`}
     >
       {isDark ? (
-        <Sun className="h-4 w-4 text-amber transition-transform hover:rotate-45" />
+        <Sun className="h-5 w-5 transition-transform hover:rotate-45" />
       ) : (
-        <Moon className="h-4 w-4 text-primary transition-transform hover:-rotate-12" />
+        <Moon className="h-5 w-5 transition-transform hover:-rotate-12" />
       )}
     </GlassButton>
   )

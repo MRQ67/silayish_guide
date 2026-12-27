@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import type { Location } from "@/lib/types"
 import { CodeBadge } from "@/components/code-badge"
 import { CategoryIcon } from "@/components/category-icon"
@@ -11,7 +11,6 @@ import {
   getLocalizedCategoryName,
 } from "@/lib/i18n"
 import type { Locale } from "@/lib/i18n"
-import { getCategoryBadgeClasses } from "@/lib/category-badge-utils"
 import { cn } from "@/lib/utils"
 
 export interface LocationListItemProps {
@@ -19,6 +18,14 @@ export interface LocationListItemProps {
   onClick?: (location: Location) => void
   distanceMeters?: number | null
   className?: string
+}
+
+function getFigmaIconCircleClass(categoryName?: string | null): string {
+  const name = (categoryName ?? "").toLowerCase()
+  if (["health", "clinic", "medical", "hospital", "facilit"].some((t) => name.includes(t))) {
+    return "figma-olive-circle"
+  }
+  return "bg-[#cde2c6] text-[#0c6300] dark:bg-[#3f6438] dark:text-[#eef6ec]"
 }
 
 export function LocationListItem({
@@ -39,20 +46,17 @@ export function LocationListItem({
     ? getLocalizedCategoryName(location.category.name, locale)
     : null
 
-  const badgeColors = getCategoryBadgeClasses(location.category)
+  const iconCircleClass = getFigmaIconCircleClass(location.category?.name)
 
   const content = (
     <div className="flex w-full items-center justify-between gap-3 text-left">
-      <div className="flex items-center gap-3 min-w-0">
-        {/* Squircle category icon (Mockup style) */}
+      <div className="flex min-w-0 items-center gap-3.5">
+        {/* Figma 48px-52px circular category badge */}
         <div
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border transition-colors",
-            badgeColors.bg,
-            badgeColors.text,
-            badgeColors.border
+            "flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-transform group-hover:scale-105",
+            iconCircleClass
           )}
-          style={badgeColors.style}
         >
           <CategoryIcon
             iconName={location.category?.icon || "map-pin"}
@@ -61,25 +65,25 @@ export function LocationListItem({
         </div>
 
         {/* Text details */}
-        <div className="flex flex-col min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="font-semibold text-foreground text-sm sm:text-base leading-snug truncate">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-[15px] font-semibold leading-snug text-foreground">
               {location.name}
             </span>
             <CodeBadge code={location.code} />
           </div>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
+          <div className="flex items-center gap-1.5 truncate text-xs font-light text-muted-foreground">
             {categoryName && <span>{categoryName}</span>}
             {categoryName && distanceMeters != null && (
-              <span className="text-muted-foreground/60">·</span>
+              <span aria-hidden="true">·</span>
             )}
             {distanceMeters != null && (
               <span
                 data-testid="location-distance-badge"
-                className="inline-flex items-center gap-1 font-semibold text-primary"
+                className="inline-flex items-center gap-1 font-medium text-primary"
               >
                 <span>{formatWalkingTime(distanceMeters, locale)}</span>
-                <span className="text-muted-foreground">
+                <span className="font-light text-muted-foreground">
                   ({formatDistance(distanceMeters, locale)})
                 </span>
               </span>
@@ -88,8 +92,8 @@ export function LocationListItem({
         </div>
       </div>
 
-      <ChevronRight
-        className="h-5 w-5 shrink-0 text-amber-foreground transition-transform group-hover:translate-x-0.5"
+      <ArrowRight
+        className="h-5 w-5 shrink-0 text-foreground transition-transform group-hover:translate-x-1"
         aria-hidden="true"
       />
     </div>
@@ -114,7 +118,7 @@ export function LocationListItem({
         onClick={() => onClick(location)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "group flex min-h-11 w-full cursor-pointer items-center justify-between rounded-xl bg-transparent px-2.5 py-2.5 font-sans text-card-foreground transition-colors hover:bg-card/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "figma-card-pill group flex min-h-[78px] w-full cursor-pointer items-center justify-between rounded-[36px] px-4 py-3 font-sans text-card-foreground transition-all hover:brightness-[0.98] dark:hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className
         )}
       >
@@ -128,7 +132,7 @@ export function LocationListItem({
       id={`location-item-${location.id}`}
       data-testid="location-list-item"
       className={cn(
-        "flex min-h-11 w-full items-center justify-between rounded-xl bg-transparent px-2.5 py-2.5 font-sans text-card-foreground",
+        "figma-card-pill flex min-h-[78px] w-full items-center justify-between rounded-[36px] px-4 py-3 font-sans text-card-foreground",
         className
       )}
     >
@@ -136,3 +140,4 @@ export function LocationListItem({
     </article>
   )
 }
+

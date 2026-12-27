@@ -11,6 +11,7 @@ import type { TranslationDictionary } from "@/lib/i18n"
 export interface ShareLocationButtonProps {
   location: Location
   className?: string
+  variant?: "default" | "figma"
 }
 
 export function getLocationShareUrl(location: Location): string {
@@ -26,6 +27,7 @@ export function getLocationShareUrl(location: Location): string {
 export function ShareLocationButton({
   location,
   className = "",
+  variant = "default",
 }: ShareLocationButtonProps) {
   const [copied, setCopied] = useState(false)
 
@@ -77,6 +79,32 @@ export function ShareLocationButton({
     } catch {
       // Ignore clipboard write failure
     }
+  }
+
+  if (variant === "figma") {
+    return (
+      <GlassButton
+        type="button"
+        data-testid="share-location-button"
+        onClick={handleShare}
+        aria-label={`Share link for ${location.name}`}
+        material="tinted"
+        pull={false}
+        className={`figma-green-btn flex min-h-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-[32px] border-0 px-4 py-3 text-[15px] font-medium text-white ${className}`}
+      >
+        {copied ? (
+          <>
+            <Check className="h-5 w-5 text-white" aria-hidden="true" />
+            <span aria-live="polite">{t.linkCopied}</span>
+          </>
+        ) : (
+          <>
+            <Share2 className="h-5 w-5 text-white" aria-hidden="true" />
+            <span>{t.share}</span>
+          </>
+        )}
+      </GlassButton>
+    )
   }
 
   return (
