@@ -23,7 +23,11 @@ import type {
 } from "@/lib/types"
 import { DDU_CAMPUS_CENTER } from "@/lib/map-utils"
 import { geoJsonToLeafletPositions } from "@/lib/outline-utils"
-import { getTileLayerConfig } from "@/lib/map-config"
+import {
+  CAMPUS_MAP_MAX_ZOOM,
+  CAMPUS_MAP_MIN_ZOOM,
+  getBasemapTileConfig,
+} from "@/lib/map-config"
 import { useTheme } from "@/components/theme-provider"
 
 interface PedestrianPathMapProps {
@@ -140,7 +144,7 @@ export default function PedestrianPathMap({
   onMovePoint,
 }: PedestrianPathMapProps) {
   const { resolvedTheme: theme } = useTheme()
-  const tileConfig = useMemo(() => getTileLayerConfig(undefined, theme), [theme])
+  const tileConfig = useMemo(() => getBasemapTileConfig("satellite", theme), [theme])
   const center = useMemo<[number, number]>(() => DDU_CAMPUS_CENTER, [])
   const draftPositions = draftGeometry.coordinates.map(
     ([lng, lat]) => [lat, lng] as [number, number]
@@ -154,14 +158,18 @@ export default function PedestrianPathMap({
       <MapContainer
         center={center}
         zoom={17}
+        minZoom={CAMPUS_MAP_MIN_ZOOM}
+        maxZoom={CAMPUS_MAP_MAX_ZOOM}
         scrollWheelZoom
         className="z-0 h-full w-full"
       >
         <TileLayer
           url={tileConfig.url}
-          subdomains={tileConfig.subdomains}
+          maxNativeZoom={tileConfig.maxNativeZoom}
           maxZoom={tileConfig.maxZoom}
           attribution={tileConfig.attribution}
+          keepBuffer={4}
+          {...(tileConfig.subdomains ? { subdomains: tileConfig.subdomains } : {})}
         />
         <KeepMapInCampusView locations={locations} />
         <MapClickHandler enabled={isDrawing} inserting={isInserting} onPoint={onAddPoint} onInsert={onInsertPoint} />

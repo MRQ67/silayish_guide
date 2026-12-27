@@ -1,8 +1,26 @@
+export type BasemapMode = "satellite" | "map"
+
 export interface TileLayerConfig {
   url: string
   subdomains: string
   maxZoom: number
+  maxNativeZoom: number
   attribution: string
+}
+
+export const CAMPUS_MAP_MIN_ZOOM = 14
+export const CAMPUS_MAP_MAX_ZOOM = 20
+export const DEFAULT_BASEMAP_MODE: BasemapMode = "satellite"
+
+const ESRI_WORLD_IMAGERY_CONFIG: TileLayerConfig = {
+  url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  subdomains: "",
+  // Verified via Esri tilemap API & pixel variance around DDU (9.6178, 41.8362):
+  // z=15..19 return real high-res imagery (10/10 tiles); z=20+ return grey placeholder tiles.
+  maxNativeZoom: 19,
+  maxZoom: CAMPUS_MAP_MAX_ZOOM,
+  attribution:
+    'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
 }
 
 let hasWarnedMissingCartoKey = false
@@ -15,11 +33,18 @@ export function resetCartoWarning(): void {
 }
 
 /**
- * Builds the Leaflet TileLayer configuration.
+ * Returns the verified default Esri World Imagery satellite TileLayer config.
+ */
+export function getSatelliteTileLayerConfig(): TileLayerConfig {
+  return ESRI_WORLD_IMAGERY_CONFIG
+}
+
+/**
+ * Builds the Leaflet street/map TileLayer configuration.
  * - When a CARTO API key is provided: uses CARTO raster tiles (Positron in light mode, Dark Matter in dark mode)
- *   with maxZoom 20 and attribution crediting both OpenStreetMap and CARTO.
+ *   with maxNativeZoom 18 (verified: z=19 & z=20 return HTTP 403) and overzoom up to maxZoom 20.
  * - When the key is missing or empty: falls back to standard OpenStreetMap tiles with
- *   maxZoom 19 and attribution crediting only OpenStreetMap contributors.
+ *   maxNativeZoom 19 (verified: z=20 returns HTTP 400) and overzoom up to maxZoom 20.
  *   In development mode, logs one console warning and avoids watermarked tiles.
  */
 export function getTileLayerConfig(
@@ -33,7 +58,8 @@ export function getTileLayerConfig(
     return {
       url: `https://{s}.basemaps.cartocdn.com/rastertiles/${variant}/{z}/{x}/{y}.png?key=${encodeURIComponent(trimmedKey)}`,
       subdomains: "abcd",
-      maxZoom: 20,
+      maxNativeZoom: 18,
+      maxZoom: CAMPUS_MAP_MAX_ZOOM,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
     }
@@ -49,12 +75,26 @@ export function getTileLayerConfig(
   return {
     url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     subdomains: "abc",
-    maxZoom: 19,
+    maxNativeZoom: 19,
+    maxZoom: CAMPUS_MAP_MAX_ZOOM,
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }
 }
 
-export const DEFAULT_TILE_CONFIG: TileLayerConfig = getTileLayerConfig()
+/**
+ * Selects the TileLayer config for either satellite (default) or street map view.
+ */
+export function getBasemapTileConfig(
+  mode: BasemapMode = DEFAULT_BASEMAP_MODE,
+  theme: "light" | "dark" = "light",
+  cartoKey: string | undefined = process.env.NEXT_PUBLIC_CARTO_BASEMAPS_KEY
+): TileLayerConfig {
+  return mode === "satellite"
+    ? getSatelliteTileLayerConfig()
+    : getTileLayerConfig(cartoKey, theme)
+}
+
+export const DEFAULT_TILE_CONFIG: TileLayerConfig = getSatelliteTileLayerConfig()
 
 export const OUTLINE_LABEL_MIN_ZOOM = 17

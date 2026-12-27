@@ -242,7 +242,7 @@ h1, h2, h3, .font-heading {
 
 .leaflet-control-zoom a {
   border-color: color-mix(in srgb, var(--foreground) 10%, transparent) !important;
-  background: color-mix(in srgb, var(--card) 88%, transparent) !important;
+  background: color-mix(in srgb, var(--card) 94%, transparent) !important;
   color: var(--foreground) !important;
   backdrop-filter: blur(12px) saturate(1.2);
   -webkit-backdrop-filter: blur(12px) saturate(1.2);
@@ -275,6 +275,14 @@ h1, h2, h3, .font-heading {
 
   .locate-control-half {
     bottom: calc(var(--mobile-panel-offset, 50dvh) + 0.75rem) !important;
+  }
+
+  .basemap-control-peek {
+    bottom: calc(var(--mobile-panel-offset, calc(9.25rem + env(safe-area-inset-bottom))) + 4.25rem) !important;
+  }
+
+  .basemap-control-half {
+    bottom: calc(var(--mobile-panel-offset, 50dvh) + 4.25rem) !important;
   }
 
   .mobile-map-controls-hidden .leaflet-control-container {

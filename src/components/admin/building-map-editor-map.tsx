@@ -29,6 +29,13 @@ import {
   geoJsonToLeafletPositions,
 } from "@/lib/outline-utils"
 import { fixLeafletDefaultIcon } from "@/lib/leaflet-fix"
+import {
+  CAMPUS_MAP_MAX_ZOOM,
+  CAMPUS_MAP_MIN_ZOOM,
+  getSatelliteTileLayerConfig,
+} from "@/lib/map-config"
+
+const satConfig = getSatelliteTileLayerConfig()
 
 fixLeafletDefaultIcon()
 
@@ -143,14 +150,18 @@ export default function BuildingMapCanvas({
       <MapContainer
         center={[initialCenter.lat, initialCenter.lng]}
         zoom={18}
+        minZoom={CAMPUS_MAP_MIN_ZOOM}
+        maxZoom={CAMPUS_MAP_MAX_ZOOM}
         scrollWheelZoom
         doubleClickZoom={!mode}
         className="z-0 h-full w-full"
       >
         <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          maxZoom={19}
+          url={satConfig.url}
+          attribution={satConfig.attribution}
+          maxNativeZoom={satConfig.maxNativeZoom}
+          maxZoom={satConfig.maxZoom}
+          keepBuffer={4}
         />
         <MapInput mode={mode} onPoint={onMapPoint} />
         <KeepLocationVisible latitude={latitude} longitude={longitude} />

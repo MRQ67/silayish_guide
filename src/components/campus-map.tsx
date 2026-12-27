@@ -25,7 +25,15 @@ import {
   isValidCoordinate,
 } from "@/lib/map-utils"
 import { fixLeafletDefaultIcon } from "@/lib/leaflet-fix"
-import { getTileLayerConfig, OUTLINE_LABEL_MIN_ZOOM } from "@/lib/map-config"
+import { Layers, Map as MapIcon } from "lucide-react"
+import {
+  CAMPUS_MAP_MAX_ZOOM,
+  CAMPUS_MAP_MIN_ZOOM,
+  DEFAULT_BASEMAP_MODE,
+  getBasemapTileConfig,
+  OUTLINE_LABEL_MIN_ZOOM,
+  type BasemapMode,
+} from "@/lib/map-config"
 import {
   geoJsonToLeafletPositions,
   getOutlineLabelPosition,
@@ -39,6 +47,8 @@ import { MapPopup } from "@/components/map-popup"
 import { LocateControl } from "@/components/locate-control"
 import { useTheme } from "@/components/theme-provider"
 import { PedestrianPathsLayer } from "@/components/pedestrian-paths-layer"
+import { GlassButton } from "@/components/liquid-glass/glass-button"
+import { cn } from "@/lib/utils"
 
 fixLeafletDefaultIcon()
 
@@ -410,9 +420,11 @@ export default function CampusMap({
     return calculateMapCenter(allVisibleLocations, DDU_CAMPUS_CENTER)
   }, [allVisibleLocations])
 
+  const [basemapMode, setBasemapMode] = useState<BasemapMode>(DEFAULT_BASEMAP_MODE)
+
   const tileConfig = useMemo(() => {
-    return getTileLayerConfig(undefined, resolvedTheme)
-  }, [resolvedTheme])
+    return getBasemapTileConfig(basemapMode, resolvedTheme)
+  }, [basemapMode, resolvedTheme])
 
   // Effective coordinates for currently selected destination
   const destCoords = useMemo(() => {
@@ -445,15 +457,19 @@ export default function CampusMap({
       <MapContainer
         center={initialCenter}
         zoom={16}
+        minZoom={CAMPUS_MAP_MIN_ZOOM}
+        maxZoom={CAMPUS_MAP_MAX_ZOOM}
         scrollWheelZoom
         className={`h-full w-full z-0 ${mapControlsClassName}`}
       >
         <TileLayer
-          key={`tile-${resolvedTheme}`}
+          key={`tile-${basemapMode === "satellite" ? "satellite" : `map-${resolvedTheme}`}`}
           attribution={tileConfig.attribution}
           url={tileConfig.url}
-          subdomains={tileConfig.subdomains}
           maxZoom={tileConfig.maxZoom}
+          maxNativeZoom={tileConfig.maxNativeZoom}
+          keepBuffer={4}
+          {...(tileConfig.subdomains ? { subdomains: tileConfig.subdomains } : {})}
         />
 
         <MapResizeController />
@@ -594,6 +610,49 @@ export default function CampusMap({
             </Marker>
           )
         })}
+
+        {/* Subtle Basemap Toggle (Satellite / Street Map) */}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          className={cn(
+            "absolute bottom-[4.75rem] right-4 z-[400] flex flex-col items-end",
+            locateControlClassName
+              ? locateControlClassName
+                  .replace("locate-control-peek", "basemap-control-peek")
+                  .replace("locate-control-half", "basemap-control-half")
+                  .replace("md:bottom-5", "md:bottom-[4.75rem]")
+              : "md:bottom-[4.75rem]"
+          )}
+        >
+          <GlassButton
+            type="button"
+            material="clear"
+            pull={false}
+            data-testid="basemap-toggle"
+            onClick={() =>
+              setBasemapMode((prev) => (prev === "satellite" ? "map" : "satellite"))
+            }
+            aria-pressed={basemapMode === "satellite"}
+            aria-label={
+              basemapMode === "satellite"
+                ? "Switch to street map view"
+                : "Switch to satellite imagery view"
+            }
+            title={
+              basemapMode === "satellite"
+                ? "Street map"
+                : "Satellite view"
+            }
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-border bg-card/95 p-0 text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {basemapMode === "satellite" ? (
+              <MapIcon className="h-4 w-4 text-primary" aria-hidden="true" />
+            ) : (
+              <Layers className="h-4 w-4 text-amber-foreground" aria-hidden="true" />
+            )}
+          </GlassButton>
+        </div>
 
         {/* Floating Geolocation Control */}
         <LocateControl

@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
+  CAMPUS_MAP_MAX_ZOOM,
+  CAMPUS_MAP_MIN_ZOOM,
+  DEFAULT_BASEMAP_MODE,
   DEFAULT_TILE_CONFIG,
+  getBasemapTileConfig,
+  getSatelliteTileLayerConfig,
   getTileLayerConfig,
   OUTLINE_LABEL_MIN_ZOOM,
   resetCartoWarning,
@@ -28,7 +33,8 @@ describe("map-config", () => {
       )
       expect(config.url).toContain(testKey)
       expect(config.subdomains).toBe("abcd")
-      expect(config.maxZoom).toBe(20)
+      expect(config.maxNativeZoom).toBe(18)
+      expect(config.maxZoom).toBe(CAMPUS_MAP_MAX_ZOOM)
       expect(config.attribution).toContain("OpenStreetMap")
       expect(config.attribution).toContain("CARTO")
     })
@@ -43,7 +49,8 @@ describe("map-config", () => {
       )
       expect(config.url).toContain(testKey)
       expect(config.subdomains).toBe("abcd")
-      expect(config.maxZoom).toBe(20)
+      expect(config.maxNativeZoom).toBe(18)
+      expect(config.maxZoom).toBe(CAMPUS_MAP_MAX_ZOOM)
       expect(config.attribution).toContain("OpenStreetMap")
       expect(config.attribution).toContain("CARTO")
     })
@@ -55,7 +62,8 @@ describe("map-config", () => {
 
       expect(config.url).toBe("https://tile.openstreetmap.org/{z}/{x}/{y}.png")
       expect(config.subdomains).toBe("abc")
-      expect(config.maxZoom).toBe(19)
+      expect(config.maxNativeZoom).toBe(19)
+      expect(config.maxZoom).toBe(CAMPUS_MAP_MAX_ZOOM)
       expect(config.attribution).toContain("OpenStreetMap")
       expect(config.attribution).not.toContain("CARTO")
       expect(config.url).not.toContain("key=")
@@ -67,7 +75,8 @@ describe("map-config", () => {
 
       expect(config.url).toBe("https://tile.openstreetmap.org/{z}/{x}/{y}.png")
       expect(config.subdomains).toBe("abc")
-      expect(config.maxZoom).toBe(19)
+      expect(config.maxNativeZoom).toBe(19)
+      expect(config.maxZoom).toBe(CAMPUS_MAP_MAX_ZOOM)
       expect(config.attribution).toContain("OpenStreetMap")
       expect(config.attribution).not.toContain("CARTO")
       expect(config.url).not.toContain("key=")
@@ -133,11 +142,20 @@ describe("map-config", () => {
       expect(OUTLINE_LABEL_MIN_ZOOM).toBe(17)
     })
 
-    it("exports DEFAULT_TILE_CONFIG as a valid TileLayerConfig", () => {
-      expect(DEFAULT_TILE_CONFIG).toBeDefined()
-      expect(typeof DEFAULT_TILE_CONFIG.url).toBe("string")
-      expect(typeof DEFAULT_TILE_CONFIG.attribution).toBe("string")
-      expect(typeof DEFAULT_TILE_CONFIG.maxZoom).toBe("number")
+    it("exports DEFAULT_TILE_CONFIG as Esri World Imagery satellite config", () => {
+      expect(DEFAULT_BASEMAP_MODE).toBe("satellite")
+      expect(DEFAULT_TILE_CONFIG).toEqual(getSatelliteTileLayerConfig())
+      expect(DEFAULT_TILE_CONFIG.url).toContain("World_Imagery")
+      expect(DEFAULT_TILE_CONFIG.maxNativeZoom).toBe(19)
+      expect(DEFAULT_TILE_CONFIG.maxZoom).toBe(CAMPUS_MAP_MAX_ZOOM)
+      expect(DEFAULT_TILE_CONFIG.attribution).toContain("Esri")
+      expect(CAMPUS_MAP_MIN_ZOOM).toBe(14)
+    })
+
+    it("switches basemap cleanly between satellite and street map", () => {
+      expect(getBasemapTileConfig("satellite").url).toContain("World_Imagery")
+      expect(getBasemapTileConfig("map", "light", "").url).toContain("openstreetmap")
+      expect(getBasemapTileConfig("map", "dark", "k").maxNativeZoom).toBe(18)
     })
   })
 })

@@ -11,6 +11,13 @@ import { useEffect } from "react"
 import L from "leaflet"
 import "leaflet/dist/leaflet.css"
 import { DDU_CAMPUS_CENTER } from "@/lib/map-utils"
+import {
+  CAMPUS_MAP_MAX_ZOOM,
+  CAMPUS_MAP_MIN_ZOOM,
+  getSatelliteTileLayerConfig,
+} from "@/lib/map-config"
+
+const satConfig = getSatelliteTileLayerConfig()
 import { fixLeafletDefaultIcon } from "@/lib/leaflet-fix"
 
 fixLeafletDefaultIcon()
@@ -61,13 +68,17 @@ export default function CoordinatePickerMap({
       <MapContainer
         center={position}
         zoom={value ? 17 : 16}
+        minZoom={CAMPUS_MAP_MIN_ZOOM}
+        maxZoom={CAMPUS_MAP_MAX_ZOOM}
         scrollWheelZoom
         className="z-0 h-full w-full"
       >
         <TileLayer
-          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-          maxZoom={19}
+          url={satConfig.url}
+          attribution={satConfig.attribution}
+          maxNativeZoom={satConfig.maxNativeZoom}
+          maxZoom={satConfig.maxZoom}
+          keepBuffer={4}
         />
         <KeepPositionVisible value={value} />
         <ClickToSet onChange={onChange} />
