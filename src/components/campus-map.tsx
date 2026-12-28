@@ -48,6 +48,7 @@ import { LocateControl } from "@/components/locate-control"
 import { useTheme } from "@/components/theme-provider"
 import { PedestrianPathsLayer } from "@/components/pedestrian-paths-layer"
 import { GlassButton } from "@/components/liquid-glass/glass-button"
+import { useStartupLoader } from "@/components/campus-startup-loader"
 import { cn } from "@/lib/utils"
 
 fixLeafletDefaultIcon()
@@ -438,9 +439,12 @@ export default function CampusMap({
   locateControlClassName,
   mapControlsClassName = "",
 }: CampusMapProps) {
+  const { notifyAppReady } = useStartupLoader()
+
   useEffect(() => {
     fixLeafletDefaultIcon()
-  }, [])
+    notifyAppReady()
+  }, [notifyAppReady])
 
   let resolvedTheme: "light" | "dark" = "light"
   try {

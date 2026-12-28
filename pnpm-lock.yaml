@@ -11,6 +11,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@rive-app/react-webgl2':
+        specifier: ^4.45.0
+        version: 4.45.0(react@19.3.0)
       '@supabase/ssr':
         specifier: ^0.6.1
         version: 0.6.1(@supabase/supabase-js@2.117.3)
@@ -924,6 +927,14 @@ packages:
       leaflet: ^1.9.0
       react: ^19.0.0
       react-dom: ^19.0.0
+
+  '@rive-app/react-webgl2@4.45.0':
+    resolution: {integrity: sha512-OVt81eiOf154+hM7ZG4US5KGevlfZ8Wl0uB56NB0gjsaEd5riWP0T+fQR/GyJL1OCwyWIsXeTVg9v96EmIb3lw==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0
+
+  '@rive-app/webgl2@2.61.0':
+    resolution: {integrity: sha512-2MTMdgCmTjAey/0/H1wVadP/+mQDBYcUkqcGPtvPPz5PL6HPrqefFAB0TlphaBdqGh8rVa4Ak+otIT/+ixAeyg==}
 
   '@rollup/rollup-android-arm-eabi@4.64.6':
     resolution: {integrity: sha512-FkO19Fowv/OQeJZPVfdetJaI3/VpbZmBsnmAlR/rQ+b3QwfiGQiOpVegpSRH331kelvHTVw9hXYG3DwjAaRzyQ==}
@@ -4752,6 +4763,13 @@ snapshots:
       leaflet: 1.9.4
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
+
+  '@rive-app/react-webgl2@4.45.0(react@19.3.0)':
+    dependencies:
+      '@rive-app/webgl2': 2.61.0
+      react: 19.3.0
+
+  '@rive-app/webgl2@2.61.0': {}
 
   '@rollup/rollup-android-arm-eabi@4.64.6':
     optional: true

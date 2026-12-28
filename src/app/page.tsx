@@ -13,25 +13,26 @@ import type {
 } from "@/lib/types"
 import { handleLocationError } from "@/lib/errors"
 import { CampusExplorer } from "@/components/campus-explorer"
+import { CampusStartupLoader } from "@/components/campus-startup-loader"
+import { RIVE_ARTBOARD_BG } from "@/lib/rive-loading"
 
 function ExplorerLoading() {
   return (
-    <div className="relative flex h-dvh w-full flex-col font-sans md:flex-row overflow-hidden">
-      <div className="absolute inset-0 flex w-full h-full items-center justify-center bg-muted/20 md:relative md:order-2 md:flex-1">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <span>Loading campus map...</span>
-        </div>
+    <div
+      role="status"
+      aria-label="Loading DDU Asgobñi campus guide"
+      style={{ backgroundColor: RIVE_ARTBOARD_BG }}
+      className="flex h-dvh w-full flex-col items-center justify-center font-sans"
+    >
+      <div className="flex flex-col items-start leading-none select-none">
+        <span className="figma-logo-sub ml-5 -mb-2.5 text-[20px] font-normal tracking-[0.02em]">
+          DDU
+        </span>
+        <span className="figma-logo-text text-[48px] font-normal leading-[0.95] tracking-[0.01em]">
+          Asgobñi
+        </span>
       </div>
-      <div className="fixed bottom-0 left-0 right-0 h-[50dvh] rounded-t-[28px] border-t border-border/80 bg-background/95 p-4 shadow-xl md:static md:h-full md:w-[400px] lg:w-[440px] md:rounded-none md:border-t-0 md:border-r">
-        <div className="mx-auto h-1.5 w-12 rounded-full bg-muted md:hidden mb-4" />
-        <div className="h-10 w-full animate-pulse rounded-full bg-muted" />
-        <div className="mt-4 flex flex-col gap-3">
-          <div className="h-24 w-full animate-pulse rounded-2xl bg-muted/60" />
-          <div className="h-16 w-full animate-pulse rounded-2xl bg-muted/60" />
-          <div className="h-16 w-full animate-pulse rounded-2xl bg-muted/60" />
-        </div>
-      </div>
+      <span className="sr-only">Loading campus map...</span>
     </div>
   )
 }
@@ -191,17 +192,19 @@ async function LocationLoader() {
 
   return (
     <main className="flex flex-1 flex-col">
-      <CampusExplorer
-        initialLocations={locations}
-        initialCategories={categories}
-        initialServices={services}
-        initialPedestrianPaths={pedestrianPaths}
-        initialPedestrianNodes={pedestrianNodes}
-        initialPedestrianConnections={pedestrianConnections}
-        initialEntrances={entrances}
-        routingDataError={routingDataError}
-        walkingDirectionsEnabled={walkingDirectionsEnabled}
-      />
+      <CampusStartupLoader>
+        <CampusExplorer
+          initialLocations={locations}
+          initialCategories={categories}
+          initialServices={services}
+          initialPedestrianPaths={pedestrianPaths}
+          initialPedestrianNodes={pedestrianNodes}
+          initialPedestrianConnections={pedestrianConnections}
+          initialEntrances={entrances}
+          routingDataError={routingDataError}
+          walkingDirectionsEnabled={walkingDirectionsEnabled}
+        />
+      </CampusStartupLoader>
     </main>
   )
 }

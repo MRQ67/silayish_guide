@@ -46,6 +46,7 @@ import { GlassSelect } from "@/components/liquid-glass/glass-select"
 import { Checkbox } from "@/components/liquid-glass/controls/Checkbox"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { RiveLoadingAnimation } from "@/components/rive-loading-animation"
 import {
   clampMobilePanelHeight,
   getNearestSheetSnap,
@@ -57,8 +58,14 @@ const CampusMap = dynamic(() => import("@/components/campus-map"), {
   ssr: false,
   loading: () => (
     <div className="flex h-full w-full items-center justify-center bg-muted/20 font-sans text-sm text-muted-foreground">
-      <div className="flex items-center gap-2">
-        <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      <div className="flex flex-col items-center gap-3">
+        <RiveLoadingAnimation
+          variant="inline"
+          size="md"
+          isLoading
+          label="Loading campus map..."
+          testId="map-loading-rive"
+        />
         <span>Loading campus map...</span>
       </div>
     </div>
@@ -846,7 +853,18 @@ export function CampusExplorer({
             label="Wheelchair accessible route"
             color="#0c6300"
           />
-          {routeLoading && <p role="status" className="text-xs text-muted-foreground">Finding your location…</p>}
+          {routeLoading && (
+            <div role="status" className="flex items-center gap-2.5 text-xs text-muted-foreground">
+              <RiveLoadingAnimation
+                variant="inline"
+                size="sm"
+                isLoading={routeLoading}
+                label="Finding your location"
+                testId="route-loading-rive"
+              />
+              <span>Finding your location…</span>
+            </div>
+          )}
           {routeMessage && <p role="alert" className="text-xs text-destructive">{routeMessage}</p>}
           {routeResult?.status === "no-route" && <p role="status" className="text-xs text-amber-foreground">{routeResult.reason}</p>}
           {routeResult?.status === "ok" && (
