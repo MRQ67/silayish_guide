@@ -16,8 +16,7 @@ export const RIVE_LOADING_ARTBOARD = "Artboard 1"
 export const RIVE_ANIM_LOADING = "Loading"
 export const RIVE_ANIM_AFTER_LOADING = "After Loading"
 export const RIVE_ARTBOARD_BG = "#282828"
-export const RIVE_AFTER_LOADING_TIMEOUT_MS = 2400
-export const RIVE_STARTUP_MIN_LOADING_MS = 700
+export const RIVE_CYCLE_TIMEOUT_MS = 2400
 export const RIVE_STARTUP_MAX_WAIT_MS = 2500
 
 let cachedBufferPromise: Promise<ArrayBuffer> | null = null

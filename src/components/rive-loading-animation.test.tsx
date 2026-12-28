@@ -13,9 +13,10 @@ import {
 
 type Listener = (event: { data?: unknown }) => void
 const listeners = new Map<string, Set<Listener>>()
-const mockStop = vi.fn()
+const mockReset = vi.fn()
 const mockPlay = vi.fn()
 const mockPause = vi.fn()
+const mockResize = vi.fn()
 let lastOnLoad: (() => void) | undefined
 let lastOnLoadError: (() => void) | undefined
 let lastRiveParams: Record<string, unknown> | undefined
@@ -29,9 +30,10 @@ const mockRiveInstance = {
   off: (event: string, fn: Listener) => {
     listeners.get(event)?.delete(fn)
   },
-  stop: mockStop,
+  reset: mockReset,
   play: mockPlay,
   pause: mockPause,
+  resizeDrawingSurfaceToCanvas: mockResize,
 }
 
 function emit(event: string, data: unknown) {
@@ -104,9 +106,10 @@ describe("rive-loading helpers", () => {
 describe("RiveLoadingAnimation", () => {
   beforeEach(() => {
     listeners.clear()
-    mockStop.mockClear()
+    mockReset.mockClear()
     mockPlay.mockClear()
     mockPause.mockClear()
+    mockResize.mockClear()
     mountCount = 0
     lastOnLoad = undefined
     lastOnLoadError = undefined
@@ -133,7 +136,13 @@ describe("RiveLoadingAnimation", () => {
     vi.unstubAllGlobals()
   })
 
-  it("plays Loading then transitions once to After Loading on the same Rive instance", async () => {
+  it("renders no duplicate startup logo placeholder while initializing", () => {
+    render(<RiveLoadingAnimation isLoading variant="fullscreen" />)
+    expect(screen.queryByText("Asgobñi")).toBeNull()
+    expect(screen.queryByText("DDU")).toBeNull()
+  })
+
+  it("finishes Loading's cycle then resets Artboard 1 into After Loading on the same instance", async () => {
     vi.spyOn(performance, "now").mockReturnValue(1000)
     const onComplete = vi.fn()
     const { rerender } = render(
@@ -150,10 +159,34 @@ describe("RiveLoadingAnimation", () => {
     })
     expect(mountCount).toBe(1)
 
+    // When loading finishes mid-cycle, wait for Loading's next Loop boundary
     rerender(<RiveLoadingAnimation isLoading={false} variant="fullscreen" onComplete={onComplete} />)
-    expect(mockStop).toHaveBeenCalledWith(RIVE_ANIM_LOADING)
-    expect(mockPlay).toHaveBeenCalledWith(RIVE_ANIM_AFTER_LOADING)
+    expect(screen.getByTestId("rive-loading-animation").getAttribute("data-rive-phase")).toBe(
+      "finishing-loading"
+    )
+    expect(mockReset).not.toHaveBeenCalled()
+
+    // An After Loading event while still finishing Loading is ignored
+    act(() => {
+      emit("loop", { animation: RIVE_ANIM_AFTER_LOADING, type: "loop" })
+    })
+    expect(mockReset).not.toHaveBeenCalled()
+
+    // Loading completes its cycle -> reset Artboard 1 cleanly into After Loading (same Rive instance)
+    act(() => {
+      emit("loop", { animation: RIVE_ANIM_LOADING, type: "loop" })
+    })
+    expect(mockReset).toHaveBeenCalledTimes(1)
+    expect(mockReset).toHaveBeenCalledWith({
+      artboard: RIVE_LOADING_ARTBOARD,
+      animations: [RIVE_ANIM_AFTER_LOADING],
+      autoplay: true,
+    })
+    expect(mockResize).toHaveBeenCalled()
     expect(mountCount).toBe(1)
+    expect(screen.getByTestId("rive-loading-animation").getAttribute("data-rive-phase")).toBe(
+      "after-loading"
+    )
 
     // Trailing Loading loop event must NOT finish the loader
     act(() => {
@@ -167,7 +200,7 @@ describe("RiveLoadingAnimation", () => {
     })
     expect(onComplete).not.toHaveBeenCalled()
 
-    // Real After Loading loop completion finishes cleanly once
+    // After Loading finishes its full cycle -> pause & complete exactly once
     vi.spyOn(performance, "now").mockReturnValue(3000)
     act(() => {
       emit("loop", { animation: RIVE_ANIM_AFTER_LOADING, type: "loop" })

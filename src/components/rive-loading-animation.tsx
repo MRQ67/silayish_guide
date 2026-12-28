@@ -5,21 +5,21 @@ import { Alignment, EventType, Fit, Layout, useRive } from "@rive-app/react-webg
 import {
   fetchRiveLoadingBuffer,
   isRiveEventForAnimation,
-  RIVE_AFTER_LOADING_TIMEOUT_MS,
   RIVE_ANIM_AFTER_LOADING,
   RIVE_ANIM_LOADING,
   RIVE_ARTBOARD_BG,
+  RIVE_CYCLE_TIMEOUT_MS,
   RIVE_LOADING_ARTBOARD,
   RIVE_LOADING_SRC,
 } from "@/lib/rive-loading"
 import { cn } from "@/lib/utils"
 
-export type RiveLoadingPhase = "loading" | "after-loading" | "done"
+export type RiveLoadingPhase = "loading" | "finishing-loading" | "after-loading" | "done"
 export type RiveLoadingVariant = "fullscreen" | "inline"
 export type RiveLoadingSize = "sm" | "md" | "lg" | "full"
 
 export interface RiveLoadingAnimationProps {
-  /** True while the operation is active; flipping false transitions seamlessly to "After Loading". */
+  /** True while the operation is active; flipping false finishes the current "Loading" cycle and transitions cleanly to "After Loading". */
   isLoading: boolean
   /** Presentation mode: full-viewport startup overlay or compact inline indicator. */
   variant?: RiveLoadingVariant
@@ -27,7 +27,7 @@ export interface RiveLoadingAnimationProps {
   size?: RiveLoadingSize
   /** Accessible status label announced to screen readers. */
   label?: string
-  /** Called once after "After Loading" completes (or immediately when reduced motion / fallback). */
+  /** Called once after "After Loading" completes (or immediately when reduced motion / load error). */
   onComplete?: () => void
   /** Optional class override for the outer container. */
   className?: string
@@ -92,23 +92,6 @@ function RiveCanvasPlayer({
     }
   }, [])
 
-  const finishOnce = useCallback(
-    (riveInstance?: { pause?: (names?: string | string[]) => void } | null) => {
-      if (completedRef.current || !mountedRef.current) return
-      completedRef.current = true
-      clearFallbackTimer()
-      phaseRef.current = "done"
-      onPhaseChange("done")
-      try {
-        riveInstance?.pause?.([RIVE_ANIM_LOADING, RIVE_ANIM_AFTER_LOADING])
-      } catch {
-        // ignore if runtime already cleaned up
-      }
-      onPhaseComplete()
-    },
-    [clearFallbackTimer, onPhaseChange, onPhaseComplete]
-  )
-
   const { rive, RiveComponent } = useRive(
     {
       buffer,
@@ -132,7 +115,53 @@ function RiveCanvasPlayer({
     }
   )
 
-  // Ensure proper unmount cleanup of timers and listeners
+  const finishOnce = useCallback(() => {
+    if (completedRef.current || !mountedRef.current) return
+    completedRef.current = true
+    clearFallbackTimer()
+    phaseRef.current = "done"
+    onPhaseChange("done")
+    try {
+      rive?.pause?.([RIVE_ANIM_LOADING, RIVE_ANIM_AFTER_LOADING])
+    } catch {
+      // ignore if runtime already cleaned up
+    }
+    onPhaseComplete()
+  }, [rive, clearFallbackTimer, onPhaseChange, onPhaseComplete])
+
+  /**
+   * Resets Artboard 1 on the SAME mounted Rive instance to play "After Loading"
+   * from clean artboard defaults. Simply stopping "Loading" and playing
+   * "After Loading" leaves stale keyframe state that hides the "ñ" glyph.
+   */
+  const startAfterLoading = useCallback(() => {
+    if (!rive || !mountedRef.current) return
+    if (phaseRef.current === "after-loading" || phaseRef.current === "done") return
+
+    clearFallbackTimer()
+    phaseRef.current = "after-loading"
+    afterLoadingStartedAtRef.current = performance.now()
+    onPhaseChange("after-loading")
+
+    try {
+      rive.reset({
+        artboard: RIVE_LOADING_ARTBOARD,
+        animations: [RIVE_ANIM_AFTER_LOADING],
+        autoplay: true,
+      })
+      rive.resizeDrawingSurfaceToCanvas?.()
+    } catch {
+      finishOnce()
+      return
+    }
+
+    // Safety fallback if the browser throttles requestAnimationFrame (e.g. background tab)
+    fallbackTimerRef.current = setTimeout(() => {
+      finishOnce()
+    }, RIVE_CYCLE_TIMEOUT_MS)
+  }, [rive, clearFallbackTimer, finishOnce, onPhaseChange])
+
+  // Ensure proper unmount cleanup of timers
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -141,22 +170,36 @@ function RiveCanvasPlayer({
     }
   }, [clearFallbackTimer])
 
-  // Subscribe to Rive Loop/Stop events to detect completion of a single "After Loading" pass
+  // Listen for Loop/Stop events to:
+  // 1) transition from "finishing-loading" -> "after-loading" at the end of "Loading"'s cycle
+  // 2) finish "after-loading" cleanly after exactly one full cycle
   useEffect(() => {
     if (!rive) return
 
     const handleLoop = (event: { data?: unknown }) => {
-      if (phaseRef.current !== "after-loading") return
-      if (!isRiveEventForAnimation(event.data, RIVE_ANIM_AFTER_LOADING)) return
-      if (performance.now() - afterLoadingStartedAtRef.current < 150) return
-      finishOnce(rive)
+      if (phaseRef.current === "finishing-loading") {
+        if (!isRiveEventForAnimation(event.data, RIVE_ANIM_LOADING)) return
+        startAfterLoading()
+        return
+      }
+      if (phaseRef.current === "after-loading") {
+        if (!isRiveEventForAnimation(event.data, RIVE_ANIM_AFTER_LOADING)) return
+        if (performance.now() - afterLoadingStartedAtRef.current < 150) return
+        finishOnce()
+      }
     }
 
     const handleStop = (event: { data?: unknown }) => {
-      if (phaseRef.current !== "after-loading") return
-      if (!isRiveEventForAnimation(event.data, RIVE_ANIM_AFTER_LOADING)) return
-      if (performance.now() - afterLoadingStartedAtRef.current < 150) return
-      finishOnce(rive)
+      if (phaseRef.current === "finishing-loading") {
+        if (!isRiveEventForAnimation(event.data, RIVE_ANIM_LOADING)) return
+        startAfterLoading()
+        return
+      }
+      if (phaseRef.current === "after-loading") {
+        if (!isRiveEventForAnimation(event.data, RIVE_ANIM_AFTER_LOADING)) return
+        if (performance.now() - afterLoadingStartedAtRef.current < 150) return
+        finishOnce()
+      }
     }
 
     rive.on(EventType.Loop, handleLoop)
@@ -165,9 +208,9 @@ function RiveCanvasPlayer({
       rive.off(EventType.Loop, handleLoop)
       rive.off(EventType.Stop, handleStop)
     }
-  }, [rive, finishOnce])
+  }, [rive, startAfterLoading, finishOnce])
 
-  // Drive Loading <-> After Loading transitions on the SAME mounted Rive instance
+  // Drive Loading <-> Finishing <-> After Loading on the SAME mounted Rive instance
   useEffect(() => {
     if (!rive || !loaded) return
 
@@ -175,37 +218,38 @@ function RiveCanvasPlayer({
       if (phaseRef.current === "loading") return
       clearFallbackTimer()
       completedRef.current = false
+      const wasPlayingAfter =
+        phaseRef.current === "after-loading" || phaseRef.current === "done"
       phaseRef.current = "loading"
       onPhaseChange("loading")
       try {
-        rive.stop(RIVE_ANIM_AFTER_LOADING)
-        rive.play(RIVE_ANIM_LOADING)
+        if (wasPlayingAfter) {
+          rive.reset({
+            artboard: RIVE_LOADING_ARTBOARD,
+            animations: [RIVE_ANIM_LOADING],
+            autoplay: true,
+          })
+          rive.resizeDrawingSurfaceToCanvas?.()
+        } else {
+          rive.play(RIVE_ANIM_LOADING)
+        }
       } catch {
         // ignore if runtime already cleaned up
       }
       return
     }
 
-    // isLoading === false -> transition once to "After Loading"
+    // isLoading === false -> let the current "Loading" cycle finish on its loop boundary
     if (phaseRef.current !== "loading") return
-    phaseRef.current = "after-loading"
-    afterLoadingStartedAtRef.current = performance.now()
-    onPhaseChange("after-loading")
+    phaseRef.current = "finishing-loading"
+    onPhaseChange("finishing-loading")
 
-    try {
-      rive.stop(RIVE_ANIM_LOADING)
-      rive.play(RIVE_ANIM_AFTER_LOADING)
-    } catch {
-      finishOnce(rive)
-      return
-    }
-
-    // Safety fallback if the browser throttles requestAnimationFrame (e.g., background tab)
+    // Safety fallback if the browser throttles requestAnimationFrame in a background tab
     clearFallbackTimer()
     fallbackTimerRef.current = setTimeout(() => {
-      finishOnce(rive)
-    }, RIVE_AFTER_LOADING_TIMEOUT_MS)
-  }, [rive, loaded, isLoading, clearFallbackTimer, finishOnce, onPhaseChange])
+      startAfterLoading()
+    }, RIVE_CYCLE_TIMEOUT_MS)
+  }, [rive, loaded, isLoading, clearFallbackTimer, startAfterLoading, onPhaseChange])
 
   return (
     <RiveComponent
@@ -215,48 +259,10 @@ function RiveCanvasPlayer({
   )
 }
 
-function BrandFallback({
-  variant,
-  size,
-  label,
-}: {
-  variant: RiveLoadingVariant
-  size: RiveLoadingSize
-  label: string
-}) {
-  if (variant === "inline") {
-    return (
-      <div className="flex h-full w-full items-center justify-center">
-        <span
-          aria-hidden="true"
-          className={cn(
-            "rounded-full border-2 border-[#e8eddf]/30 border-t-[#e8eddf] animate-spin motion-reduce:animate-none",
-            size === "sm" ? "h-5 w-5" : "h-7 w-7"
-          )}
-        />
-        <span className="sr-only">{label}</span>
-      </div>
-    )
-  }
-
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 select-none">
-      <div className="flex flex-col items-start leading-none">
-        <span className="figma-logo-sub ml-5 -mb-2.5 text-[20px] font-normal tracking-[0.02em]">
-          DDU
-        </span>
-        <span className="figma-logo-text text-[48px] font-normal leading-[0.95] tracking-[0.01em]">
-          Asgobñi
-        </span>
-      </div>
-      <span className="sr-only">{label}</span>
-    </div>
-  )
-}
-
 /**
  * Reusable Rive loading indicator for both full-screen startup and compact inline states.
- * Renders the custom DDU Asgobñi animation ("Loading" -> "After Loading") on one mounted canvas.
+ * Renders only the neutral artboard background while Rive initializes (no duplicate logo placeholder),
+ * then plays "Loading" -> finishes its cycle -> resets Artboard 1 into "After Loading" so all characters render cleanly.
  */
 export function RiveLoadingAnimation({
   isLoading,
@@ -340,7 +346,7 @@ export function RiveLoadingAnimation({
         {showCanvas && (
           <div
             className={cn(
-              "h-full w-full transition-opacity duration-200",
+              "h-full w-full transition-opacity duration-150",
               riveReady ? "opacity-100" : "opacity-0"
             )}
           >
@@ -352,11 +358,6 @@ export function RiveLoadingAnimation({
               onPhaseComplete={handlePhaseComplete}
               onPhaseChange={setPhase}
             />
-          </div>
-        )}
-        {(!showCanvas || !riveReady) && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <BrandFallback variant="inline" size={size} label={label} />
           </div>
         )}
         <span className="sr-only">{isLoading ? label : "Loaded"}</span>
@@ -382,7 +383,7 @@ export function RiveLoadingAnimation({
         {showCanvas && (
           <div
             className={cn(
-              "h-full w-full transition-opacity duration-200",
+              "h-full w-full transition-opacity duration-150",
               riveReady ? "opacity-100" : "opacity-0"
             )}
           >
@@ -394,11 +395,6 @@ export function RiveLoadingAnimation({
               onPhaseComplete={handlePhaseComplete}
               onPhaseChange={setPhase}
             />
-          </div>
-        )}
-        {(!showCanvas || !riveReady) && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <BrandFallback variant="fullscreen" size="full" label={label} />
           </div>
         )}
       </div>

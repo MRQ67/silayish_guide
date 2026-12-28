@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { RiveLoadingAnimation } from "@/components/rive-loading-animation"
-import { RIVE_STARTUP_MAX_WAIT_MS, RIVE_STARTUP_MIN_LOADING_MS } from "@/lib/rive-loading"
+import { RIVE_STARTUP_MAX_WAIT_MS } from "@/lib/rive-loading"
 
 interface StartupLoaderContextValue {
   notifyAppReady: () => void
@@ -22,23 +22,17 @@ export interface CampusStartupLoaderProps {
 
 /**
  * Orchestrates the one-time full-screen startup Rive animation while the
- * interactive campus map initializes. Plays "Loading" while loading is active,
- * transitions cleanly into "After Loading" once ready, fades out, and unmounts.
+ * interactive campus map initializes. Lets "Loading" finish its active cycle,
+ * transitions cleanly into "After Loading", fades out, and unmounts.
  */
 export function CampusStartupLoader({ children }: CampusStartupLoaderProps) {
   const [isLoading, setIsLoading] = useState(true)
   const [isDismissed, setIsDismissed] = useState(false)
   const readySignaledRef = useRef(false)
-  const mountedAtRef = useRef<number>(0)
-  const minTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const maxTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const finishLoading = useCallback(() => {
-    if (minTimerRef.current) {
-      clearTimeout(minTimerRef.current)
-      minTimerRef.current = null
-    }
     if (maxTimerRef.current) {
       clearTimeout(maxTimerRef.current)
       maxTimerRef.current = null
@@ -49,27 +43,16 @@ export function CampusStartupLoader({ children }: CampusStartupLoaderProps) {
   const notifyAppReady = useCallback(() => {
     if (readySignaledRef.current) return
     readySignaledRef.current = true
-    const elapsed = performance.now() - mountedAtRef.current
-    const remaining = Math.max(0, RIVE_STARTUP_MIN_LOADING_MS - elapsed)
-    if (remaining === 0) {
-      finishLoading()
-      return
-    }
-    minTimerRef.current = setTimeout(() => {
-      minTimerRef.current = null
-      finishLoading()
-    }, remaining)
+    finishLoading()
   }, [finishLoading])
 
   useEffect(() => {
-    mountedAtRef.current = performance.now()
     // Safety cap so slow third-party tiles never trap the startup overlay
     maxTimerRef.current = setTimeout(() => {
       maxTimerRef.current = null
       finishLoading()
     }, RIVE_STARTUP_MAX_WAIT_MS)
     return () => {
-      if (minTimerRef.current) clearTimeout(minTimerRef.current)
       if (maxTimerRef.current) clearTimeout(maxTimerRef.current)
       if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current)
     }

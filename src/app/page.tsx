@@ -22,16 +22,8 @@ function ExplorerLoading() {
       role="status"
       aria-label="Loading DDU Asgobñi campus guide"
       style={{ backgroundColor: RIVE_ARTBOARD_BG }}
-      className="flex h-dvh w-full flex-col items-center justify-center font-sans"
+      className="flex h-dvh w-full items-center justify-center font-sans"
     >
-      <div className="flex flex-col items-start leading-none select-none">
-        <span className="figma-logo-sub ml-5 -mb-2.5 text-[20px] font-normal tracking-[0.02em]">
-          DDU
-        </span>
-        <span className="figma-logo-text text-[48px] font-normal leading-[0.95] tracking-[0.01em]">
-          Asgobñi
-        </span>
-      </div>
       <span className="sr-only">Loading campus map...</span>
     </div>
   )
